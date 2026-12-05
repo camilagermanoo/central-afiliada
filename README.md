@@ -108,7 +108,7 @@ Os dados de quando o site é aberto pelo arquivo ficam separados dos dados do si
 3. Escolha a branch **main** e a pasta **/ (root)**, e clique em **Save**.
 4. Em um ou dois minutos o site fica no ar em https://camilagermanoo.github.io/central-afiliada/
 
-Cada `git push` na `main` publica a versão nova automaticamente.
+Cada `git push` na `main` publica a versão nova automaticamente. Ao mudar CSS ou JS, aumente o número `?v=` dos arquivos no `index.html`, para o navegador não ficar com a versão antiga guardada.
 
 ## Estrutura
 
