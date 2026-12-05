@@ -1,16 +1,10 @@
-/* Tela Hoje: roteiro do dia (gerar → produzir → postar → lançar resultado), meta e rotina. */
+/* Tela Hoje: roteiro do dia (gerar → produzir → postar → lançar resultado) e meta. */
 (function (CA) {
   'use strict';
   var u = CA.util;
   var d = CA.dados;
   var c = CA.calculos;
 
-  // Só estes itens são marcados à mão; os outros se marcam sozinhos pelo que acontece no site.
-  var ROTINA_MANUAL = [
-    { id: 'creditos-flow', rotulo: 'Créditos do Flow conferidos' },
-    { id: 'painel-afiliada', rotulo: 'Painel de afiliada conferido (após 17h30)' },
-    { id: 'comentarios', rotulo: 'Comentários respondidos' }
-  ];
   var LIMITE_LANCAR = 5;
 
   var tela = { abertos: {} }; // passos concluídos que foram reabertos
@@ -131,46 +125,6 @@
     '</form>';
   }
 
-  function cardRotina(estado, produtos) {
-    var dia = u.hoje();
-    var plat = estado.config.plataforma;
-    var marcados = estado.rotina[dia] || {};
-    var auto = [];
-    ['shopee', 'tiktok'].forEach(function (pl) {
-      if (plat !== 'todas' && plat !== pl) return;
-      auto.push({
-        rotulo: 'Pesquisa Diária ' + d.PLATAFORMAS[pl],
-        feito: !!marcados['pesquisa-' + pl] || estado.produtos.some(function (p) { return p.plataforma === pl && p.dataPesquisa === dia; })
-      });
-    });
-    auto.push({ rotulo: 'Vídeos do dia postados', feito: produtos.some(function (p) { return p.postadoEm === dia; }) });
-    // Sem vídeo de dias anteriores, não há resultado para lançar: conta como feito.
-    var temParaLancar = produtos.some(function (p) { return p.status === 'postado' && p.postadoEm !== dia; });
-    auto.push({
-      rotulo: 'Resultados lançados',
-      feito: !temParaLancar || c.resultadosDaPlataforma(estado).some(function (r) { return r.data === dia; })
-    });
-
-    var total = auto.length + ROTINA_MANUAL.length;
-    var feitos = auto.filter(function (i) { return i.feito; }).length +
-      ROTINA_MANUAL.filter(function (i) { return marcados[i.id]; }).length;
-
-    return '<div class="bloco">' +
-      '<div class="bloco-titulo"><h3>Rotina do dia</h3><span class="contador">' + feitos + '/' + total + '</span></div>' +
-      '<div class="bloco-corpo">' +
-        '<ul class="checklist">' + ROTINA_MANUAL.map(function (i) {
-          return '<li><label><input type="checkbox" data-acao="rotina" data-item="' + i.id + '" data-foco="rotina-' + i.id + '"' +
-            (marcados[i.id] ? ' checked' : '') + '><span>' + u.escapeHtml(i.rotulo) + '</span></label></li>';
-        }).join('') + '</ul>' +
-        '<p class="legenda">Marcados sozinhos pelo site:</p>' +
-        '<ul class="rotina-auto">' + auto.map(function (i) {
-          return '<li class="' + (i.feito ? 'feito' : '') + '"><span class="marca-auto" aria-hidden="true">' + (i.feito ? '✓' : '') + '</span>' +
-            u.escapeHtml(i.rotulo) + '<span class="sr">' + (i.feito ? ': feito' : ': pendente') + '</span></li>';
-        }).join('') + '</ul>' +
-      '</div>' +
-    '</div>';
-  }
-
   /* ---------- Render ---------- */
 
   function render(el, ctx) {
@@ -199,7 +153,7 @@
     // Situação de cada passo
     var feito = {
       gerar: deHoje.length > 0,
-      produzir: produzindo.length === 0 && (prontos.length > 0 || postadosHoje.length > 0),
+      produzir: produzindo.length === 0 && fila.length === 0 && (prontos.length > 0 || postadosHoje.length > 0),
       postar: prontos.length === 0 && postadosHoje.length > 0,
       lancar: resultadosHoje.length > 0
     };
@@ -222,16 +176,15 @@
     var corpoProduzir = '';
     if (produzindo.length) corpoProduzir += '<div class="comandas">' + produzindo.map(comanda).join('') + '</div>';
     if (fila.length) {
-      var listaHtml = listaFila(estado, fila.slice(0, 3));
-      corpoProduzir += produzindo.length
-        ? '<details class="mini"><summary>Escolher outro produto da fila (' + fila.length + ')</summary>' + listaHtml + '</details>'
-        : '<p class="passo-dica">Melhores da fila:</p>' + listaHtml;
-    } else if (!produzindo.length) {
+      // A fila fica sempre à vista, mesmo com um vídeo em produção.
+      corpoProduzir += '<p class="passo-dica">' + (produzindo.length ? 'Próximos da fila' : 'Fila') + ' (' + fila.length + '):</p>' +
+        listaFila(estado, fila);
+    } else if (!produzindo.length && !feito.produzir) {
       corpoProduzir += '<div class="vazio"><p>Fila vazia. Gere os produtos do dia primeiro.</p></div>';
     }
     var resumoProduzir = produzindo.length
       ? u.plural(produzindo.length, 'vídeo em produção', 'vídeos em produção') + '. Toque em “Feito” a cada etapa.'
-      : feito.produzir ? 'Nenhum vídeo parado na produção.' : 'Escolha um produto da fila e toque em Produzir.';
+      : fila.length ? 'Escolha um produto da fila e toque em Produzir.' : 'Nenhum vídeo parado na produção.';
 
     // 3. Postar
     var corpoPostar = prontos.length
@@ -271,8 +224,7 @@
         passo('produzir', 2, 'Produzir', situacao('produzir'), resumoProduzir, corpoProduzir) +
         passo('postar', 3, 'Postar', situacao('postar'), resumoPostar, corpoPostar) +
         passo('lancar', 4, 'Lançar resultado', situacao('lancar'), resumoLancar, corpoLancar) +
-      '</div>' +
-      cardRotina(estado, produtos);
+      '</div>';
 
     function acharProduto(id) {
       return estado.produtos.find(function (p) { return p.id === id; });
@@ -281,11 +233,7 @@
     el.addEventListener('change', function (e) {
       var alvo = e.target;
       var acao = alvo.getAttribute('data-acao');
-      if (acao === 'rotina') {
-        if (!estado.rotina[dia]) estado.rotina[dia] = {};
-        estado.rotina[dia][alvo.getAttribute('data-item')] = alvo.checked;
-        ctx.salvar();
-      } else if (acao === 'etapa') {
+      if (acao === 'etapa') {
         var produto = acharProduto(alvo.getAttribute('data-produto'));
         if (!produto) return;
         var etapa = alvo.getAttribute('data-etapa');
