@@ -235,7 +235,7 @@ main:focus { outline: none; }
 }
 .numeros > div { padding: 10px 8px; border-right: var(--borda-fina) solid var(--borda); text-align: center; }
 .numeros > div:last-child { border-right: 0; }
-.numeros strong { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.numeros strong { display: block; font-size: 1.5rem; font-weight: 800; line-height: 1.1; }
 .numeros span { font-size: .8125rem; font-weight: 600; }
 
 /* ---------- Checklists ---------- */
@@ -276,7 +276,7 @@ input[type="checkbox"]:checked::after { transform: rotate(-45deg) translate(1px,
 .comanda-topo .linha-info { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin-top: 6px; font-size: .9375rem; }
 .comanda-topo .barra { background: var(--branco); border-color: var(--preto); }
 .comanda .checklist { padding: 4px 14px 8px; }
-.comanda .etapa-num { font-weight: 800; min-width: 1.4em; font-variant-numeric: tabular-nums; }
+.comanda .etapa-num { font-weight: 800; min-width: 1.4em; }
 
 /* ---------- Etiquetas de plataforma e status ---------- */
 
@@ -430,7 +430,8 @@ details.dobra.bloco-rosa > summary { background: var(--rosa); }
 /* ---------- Tabelas (viram cartões no celular) ---------- */
 
 .tabela-envoltorio { min-width: 0; }
-.tabela { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.tabela { width: 100%; border-collapse: collapse; }
+.tabela td > .etiqueta, .tabela td > span { justify-self: start; }
 .tabela caption { text-align: left; font-weight: 700; padding-bottom: 8px; }
 .tabela .num { text-align: right; }
 .tabela .ordenar {
