@@ -130,9 +130,13 @@ a:hover { text-decoration-color: var(--verde); }
 .abas {
   max-width: var(--largura-max);
   margin: 0 auto;
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  display: grid; grid-template-columns: repeat(6, 1fr);
   border-top: var(--borda-fina) solid var(--preto);
 }
+/* Celular: 3 abas em cima e 2 embaixo, preenchendo a largura toda */
+.abas a:nth-child(-n+3) { grid-column: span 2; }
+.abas a:nth-child(n+4) { grid-column: span 3; }
+.abas a:nth-child(3), .abas a:nth-child(5) { border-right: 0; }
 .abas a {
   min-height: 44px;
   display: flex; align-items: center; justify-content: center;
@@ -150,6 +154,8 @@ a:hover { text-decoration-color: var(--verde); }
 
 @media (min-width: 560px) {
   .abas { grid-template-columns: repeat(5, 1fr); }
+  .abas a:nth-child(n) { grid-column: auto; }
+  .abas a:nth-child(3) { border-right: var(--borda-fina) solid var(--preto); }
   .abas a:last-child { border-right: 0; }
   .marca { font-size: 1.25rem; }
   html { scroll-padding-top: 120px; }
