@@ -144,7 +144,12 @@
       });
     });
     auto.push({ rotulo: 'Vídeos do dia postados', feito: produtos.some(function (p) { return p.postadoEm === dia; }) });
-    auto.push({ rotulo: 'Resultados lançados', feito: c.resultadosDaPlataforma(estado).some(function (r) { return r.data === dia; }) });
+    // Sem vídeo de dias anteriores, não há resultado para lançar: conta como feito.
+    var temParaLancar = produtos.some(function (p) { return p.status === 'postado' && p.postadoEm !== dia; });
+    auto.push({
+      rotulo: 'Resultados lançados',
+      feito: !temParaLancar || c.resultadosDaPlataforma(estado).some(function (r) { return r.data === dia; })
+    });
 
     var total = auto.length + ROTINA_MANUAL.length;
     var feitos = auto.filter(function (i) { return i.feito; }).length +
@@ -187,7 +192,8 @@
     var comResultadoHoje = {};
     resultadosHoje.forEach(function (r) { comResultadoHoje[r.produtoId] = true; });
     var paraLancar = produtos
-      .filter(function (p) { return p.status === 'postado' && !comResultadoHoje[p.id]; })
+      // Vídeo postado hoje ainda não tem venda para conferir: entra a partir de amanhã.
+      .filter(function (p) { return p.status === 'postado' && p.postadoEm !== dia && !comResultadoHoje[p.id]; })
       .sort(function (a, b) { return String(b.postadoEm).localeCompare(String(a.postadoEm)); });
 
     // Situação de cada passo
@@ -199,7 +205,10 @@
     };
     var ordem = ['gerar', 'produzir', 'postar', 'lancar'];
     var atual = null;
-    ordem.forEach(function (k) { if (!atual && !feito[k]) atual = k; });
+    ordem.forEach(function (k) {
+      if (k === 'lancar' && !paraLancar.length) return;
+      if (!atual && !feito[k]) atual = k;
+    });
     function situacao(k) { return feito[k] ? 'feito' : k === atual ? 'agora' : 'depois'; }
 
     // 1. Gerar
@@ -243,12 +252,16 @@
       ? '<div class="lancar-lista">' + paraLancar.slice(0, LIMITE_LANCAR).map(formLancar).join('') + '</div>' +
         '<p class="legenda">' + (paraLancar.length > LIMITE_LANCAR ? 'Mais ' + (paraLancar.length - LIMITE_LANCAR) + ' produtos postados em ' : 'Visualizações e cliques: ') +
         '<a href="#resultados">Resultados</a>.</p>'
-      : '<div class="vazio"><p>' + (produtos.some(function (p) { return p.status === 'postado'; })
+      : '<div class="vazio"><p>' + (produtos.some(function (p) { return p.status === 'postado' && p.postadoEm !== dia; })
           ? 'Todos os produtos postados já têm resultado hoje.'
-          : 'Depois do primeiro vídeo postado, os resultados são lançados aqui.') + '</p></div>';
+          : postadosHoje.length
+            ? 'O vídeo postado hoje aparece aqui a partir de amanhã, quando já der para conferir as vendas.'
+            : 'Depois do primeiro vídeo postado, os resultados são lançados aqui.') + '</p></div>';
     var resumoLancar = feito.lancar
       ? u.reais(c.totais(resultadosHoje).comissao) + ' lançados hoje.'
-      : 'Depois das 17h30, lance vendas e comissão do painel de afiliada.';
+      : paraLancar.length
+        ? 'Depois das 17h30, lance vendas e comissão do painel de afiliada.'
+        : postadosHoje.length ? 'Nada para lançar hoje. Os vídeos de hoje entram amanhã.' : 'Nada para lançar ainda.';
 
     el.innerHTML =
       '<div class="titulo-tela"><h2 id="titulo-tela">Hoje</h2><span class="subtitulo">' + u.escapeHtml(dataExtensa) + '</span></div>' +
