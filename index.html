@@ -19,8 +19,31 @@
   <header class="cabecalho">
     <div class="cabecalho-linha">
       <h1 class="marca"><a href="#hoje">Central de afiliada</a></h1>
+      <label class="seletor-plataforma">
+        <span class="sr">Plataforma</span>
+        <select id="plataforma">
+          <option value="todas">Todas</option>
+          <option value="shopee">Shopee</option>
+          <option value="tiktok">TikTok Shop</option>
+        </select>
+      </label>
+      <button type="button" id="abrir-config" class="btn-icone" aria-label="Configurações" title="Configurações">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>
+        </svg>
+      </button>
     </div>
+    <nav class="abas" aria-label="Seções">
+      <a href="#hoje" data-rota="hoje">Hoje</a>
+      <a href="#produtos" data-rota="produtos">Produtos</a>
+      <a href="#resultados" data-rota="resultados">Resultados</a>
+      <a href="#pesquisas" data-rota="pesquisas">Pesquisas</a>
+      <a href="#manual" data-rota="manual">Manual</a>
+    </nav>
   </header>
+
+  <div id="aviso-backup" class="faixa-backup"></div>
 
   <main id="conteudo" tabindex="-1">
     <noscript><p>Ative o JavaScript para usar a Central de afiliada.</p></noscript>
@@ -29,5 +52,13 @@
   <footer class="rodape">
     Desenvolvido por <a href="https://camilagermanoo.github.io" target="_blank" rel="noopener noreferrer">Camila Germano</a>
   </footer>
+
+  <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
+
+  <!-- Scripts clássicos (não módulos) para funcionar abrindo o index.html direto do disco. A ordem importa. -->
+  <script defer src="js/util.js"></script>
+  <script defer src="js/dados.js"></script>
+  <script defer src="js/calculos.js"></script>
+  <script defer src="js/app.js"></script>
 </body>
 </html>
