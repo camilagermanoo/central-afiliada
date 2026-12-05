@@ -1,0 +1,13 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores e ferramentas locais
+.vscode/
+.idea/
+.claude/
+
+# Backups exportados pelo site (contêm dados pessoais — nunca versionar)
+central-afiliada-backup-*.json
+*.backup.json
