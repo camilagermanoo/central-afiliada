@@ -130,27 +130,25 @@
         '<ol class="passos">' +
           '<li class="passo"><div>' +
             '<h3>Copiar o pedido</h3>' +
-            '<p>O pedido já leva ' + u.plural(qtd, 'produto cadastrado', 'produtos cadastrados') + ' para não repetir e os que estão em produção, para evitar parecidos.</p>' +
-            '<div class="acoes-linha"><button type="button" class="btn btn-primario" data-acao="copiar">Copiar pedido</button></div>' +
-            '<details class="dobra bloco"><summary>Ver o pedido</summary><div class="bloco-corpo">' +
-              '<label class="campo"><span class="sr">Texto do pedido</span><textarea id="gerador-pedido" class="textarea-codigo" readonly rows="10">' + u.escapeHtml(pedido) + '</textarea></label>' +
-            '</div></details>' +
-          '</div></li>' +
-          '<li class="passo"><div>' +
-            '<h3>Colar na conversa</h3>' +
             '<p>' + (plat === 'shopee'
-              ? 'Cole o pedido numa conversa com o Claude (com o Chrome conectado e a Shopee logada) e aguarde o documento “' + u.escapeHtml(tituloDocumento(plat)) + '”.'
-              : 'Cole o pedido na conversa da pesquisa de moda feminina, junto com o seu prompt, e aguarde o documento.') + '</p>' +
-            '<div class="acoes-linha"><a class="btn" href="' + ENDERECO_CLAUDE + '" target="_blank" rel="noopener noreferrer">Abrir o Claude</a></div>' +
+              ? 'Copia o pedido e abre o Claude numa aba nova. Lá, é só colar e enviar.'
+              : 'Copia o pedido. Cole na conversa da pesquisa de moda, junto com o seu prompt.') +
+              (qtd ? ' Os ' + qtd + ' produtos já cadastrados vão junto, para não repetir.' : '') + '</p>' +
+            '<div class="acoes-linha"><button type="button" class="btn btn-primario btn-grande" data-acao="copiar">' +
+              (plat === 'shopee' ? 'Copiar e abrir o Claude' : 'Copiar pedido') + '</button></div>' +
           '</div></li>' +
           '<li class="passo"><div>' +
             '<h3>Colar a resposta</h3>' +
+            '<p>Quando o documento ficar pronto, copie o texto dele inteiro e cole aqui.</p>' +
             '<form class="formulario" id="form-gerador" novalidate>' +
-              '<label class="campo"><span>JSON dos produtos <span class="dica">(pode colar o documento inteiro; o site encontra o JSON)</span></span>' +
-                '<textarea name="colado" class="textarea-codigo" spellcheck="false" autocomplete="off">' + u.escapeHtml(painel.colado) + '</textarea></label>' +
-              '<label class="campo"><span>Link do documento <span class="dica">(opcional; vai para Pesquisas)</span></span>' +
-                '<input name="linkDoc" type="url" inputmode="url" placeholder="https://" value="' + u.escapeHtml(painel.linkDoc) + '"></label>' +
-              '<div class="acoes-linha"><button type="submit" class="btn btn-primario">Importar produtos do dia</button></div>' +
+              '<label class="campo"><span class="sr">Resposta da Pesquisa Diária</span>' +
+                '<textarea name="colado" class="textarea-codigo" spellcheck="false" autocomplete="off" placeholder="Cole aqui o documento da Pesquisa Diária">' + u.escapeHtml(painel.colado) + '</textarea></label>' +
+              '<div class="acoes-linha"><button type="submit" class="btn btn-primario">Importar produtos</button></div>' +
+              '<details class="mini"><summary>Opções</summary><div class="formulario">' +
+                '<label class="campo"><span>Link do documento <span class="dica">(vai para os documentos da Pesquisa Diária)</span></span>' +
+                  '<input name="linkDoc" type="url" inputmode="url" placeholder="https://" value="' + u.escapeHtml(painel.linkDoc) + '"></label>' +
+                '<label class="campo"><span>Texto do pedido</span><textarea id="gerador-pedido" class="textarea-codigo" readonly rows="8">' + u.escapeHtml(pedido) + '</textarea></label>' +
+              '</div></details>' +
             '</form>' +
             htmlResultado(estado, painel.resultado) +
           '</div></li>' +
@@ -246,8 +244,10 @@
         dlg.close();
       } else if (acao === 'copiar') {
         var pedido = montarPedido(ctx.estado(), painel.plataforma);
-        copiarTexto(pedido, dlg.querySelector('#gerador-pedido')).then(function (ok) {
-          u.avisar(ok ? 'Pedido copiado. Agora cole na conversa.' : 'Selecione o texto em “Ver o pedido” e copie.', ok ? '' : 'erro');
+        var copia = copiarTexto(pedido, dlg.querySelector('#gerador-pedido'));
+        if (painel.plataforma === 'shopee') window.open(ENDERECO_CLAUDE, '_blank', 'noopener');
+        copia.then(function (ok) {
+          u.avisar(ok ? 'Pedido copiado. Cole na conversa e envie.' : 'Não deu para copiar sozinho: copie o texto em “Opções”.', ok ? '' : 'erro');
         });
       }
     });

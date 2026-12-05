@@ -173,11 +173,9 @@ a:hover { text-decoration-thickness: 2.5px; }
   max-width: var(--largura-max);
   margin: 0 auto;
   padding: 0 var(--gutter) 8px;
-  display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px;
+  display: grid; grid-template-columns: repeat(3, 1fr) 44px; gap: 4px;
 }
-/* Celular: 3 abas em cima e 2 embaixo */
-.abas a:nth-child(-n+3) { grid-column: span 2; }
-.abas a:nth-child(n+4) { grid-column: span 3; }
+.abas .aba-manual { padding: 0; font-size: 1.125rem; font-weight: 800; }
 .abas a {
   min-height: 44px;
   display: flex; align-items: center; justify-content: center;
@@ -190,8 +188,6 @@ a:hover { text-decoration-thickness: 2.5px; }
 .abas a[aria-current="page"] { background: var(--salvia); color: var(--salvia-texto); font-weight: 800; }
 
 @media (min-width: 560px) {
-  .abas { grid-template-columns: repeat(5, 1fr); }
-  .abas a:nth-child(n) { grid-column: auto; }
   .marca { font-size: 1.1875rem; }
   html { scroll-padding-top: 120px; }
 }
@@ -716,6 +712,99 @@ dialog::backdrop { background: rgba(20, 26, 35, .45); -webkit-backdrop-filter: b
   font-size: .875rem; color: var(--texto-suave);
 }
 
+/* ---------- Hoje: meta compacta ---------- */
+
+.meta-linha { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.meta-lado { text-align: right; display: grid; }
+.meta-lado strong { font-size: 1.5rem; font-weight: 800; color: var(--acento-texto); line-height: 1.1; }
+.meta-lado span { font-size: .8125rem; color: var(--texto-suave); }
+.meta-compacta .meta-valor { font-size: clamp(2.25rem, 11vw, 3.25rem); }
+
+/* ---------- Hoje: roteiro do dia ---------- */
+
+.roteiro { display: grid; gap: 12px; }
+.passo-dia {
+  border: 1px solid var(--borda); border-radius: var(--raio);
+  background: var(--superficie); box-shadow: var(--sombra);
+  min-width: 0;
+}
+.passo-agora { border-color: var(--laranja); box-shadow: 0 0 0 3px rgba(244, 115, 33, .15), var(--sombra); }
+.passo-feito { background: var(--superficie-2); box-shadow: none; }
+.passo-cabeca { display: flex; align-items: center; gap: 12px; padding: 14px 16px; }
+.passo-num {
+  flex: 0 0 auto; width: 36px; height: 36px; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 800;
+  background: var(--azul-claro); color: var(--azul-texto);
+}
+.passo-agora .passo-num { background: var(--laranja); color: var(--primario-texto); }
+.passo-feito .passo-num { background: var(--salvia); color: var(--salvia-texto); }
+.passo-textos { flex: 1 1 auto; min-width: 0; }
+.passo-textos h3 { font-size: 1.0625rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.passo-resumo { margin: 2px 0 0; font-size: .9375rem; color: var(--texto-suave); }
+.passo-feito .passo-textos h3 { color: var(--texto-suave); }
+.chip {
+  display: inline-block; padding: 1px 10px; border-radius: var(--pilula);
+  background: var(--amarelo); color: #5a3d00; font-size: .75rem; font-weight: 800; letter-spacing: .02em;
+}
+.passo-corpo { padding: 0 16px 16px; display: grid; gap: 12px; }
+.passo-dica { margin: 0; font-weight: 600; font-size: .9375rem; }
+
+.comanda-acao { padding: 12px 16px 10px; display: grid; gap: 4px; }
+.btn-bloco { width: 100%; min-height: 52px; white-space: normal; text-align: center; line-height: 1.25; padding: 8px 18px; }
+.comanda-rodape { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 0 12px; }
+.comanda-rodape details.mini { flex: 1 1 100%; }
+
+details.mini > summary {
+  list-style: none; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 2px;
+  font-weight: 600; font-size: .9375rem; color: var(--acento-texto);
+}
+details.mini > summary::-webkit-details-marker { display: none; }
+details.mini > summary::after {
+  content: ''; width: 7px; height: 7px;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform .2s;
+}
+details.mini[open] > summary::after { transform: rotate(-135deg) translate(-1px, -1px); }
+details.mini > :not(summary) { margin-top: 6px; }
+
+.lancar-lista { display: grid; gap: 10px; }
+.lancar-rapido {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end;
+  padding: 12px 14px; border-radius: var(--raio-m);
+  background: var(--superficie-2); border: 1px solid var(--linha);
+}
+.lancar-nome { grid-column: 1 / -1; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.lancar-nome a { color: var(--texto); }
+.lancar-rapido .btn { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .lancar-rapido { grid-template-columns: minmax(0, 1fr) 110px 140px auto; }
+  .lancar-nome { grid-column: auto; align-self: center; }
+  .lancar-rapido .btn { grid-column: auto; }
+}
+
+.rotina-auto { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 2px; }
+.rotina-auto li { display: flex; align-items: center; gap: 12px; min-height: 36px; color: var(--texto-suave); }
+.rotina-auto li.feito { color: var(--texto); }
+.marca-auto {
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px;
+  display: grid; place-items: center; font-size: .8125rem; font-weight: 800;
+  border: 2px dashed var(--borda-campo);
+}
+.rotina-auto li.feito .marca-auto { border: 0; background: var(--salvia); color: var(--salvia-texto); }
+
+/* ---------- Produtos: cartão compacto no celular ---------- */
+
+@media (max-width: 759px) {
+  .tabela tr:not(.aberta) .extra { display: none; }
+  .tabela td.so-celular { display: block; padding: 2px 10px 6px; }
+  .tabela td.so-celular::before { content: none; }
+}
+@media (min-width: 760px) {
+  .tabela .so-celular { display: none !important; }
+}
+
 /* ---------- Movimento reduzido ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -726,3 +815,9 @@ dialog::backdrop { background: rgba(20, 26, 35, .45); -webkit-backdrop-filter: b
     scroll-behavior: auto !important;
   }
 }
+
+/* Rótulos curtos que nunca devem quebrar no meio da palavra */
+.abas a, .btn-link, .btn, .filtro, .chip, .etiqueta { overflow-wrap: normal; }
+.abas a { white-space: nowrap; padding: 0 6px; }
+.btn-link { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 380px) { .abas a { font-size: .9375rem; } }

@@ -11,6 +11,8 @@
     busca: '',
     ordem: { campo: 'nota', dir: 'desc' },
     editandoId: null,
+    abertos: {},
+    pesquisasAberto: false,
     formAberto: false,
     erroForm: ''
   };
@@ -64,6 +66,9 @@
           '<label class="campo"><span>Plataforma *</span><select name="plataforma">' + opcoes(d.PLATAFORMAS, v.plataforma) + '</select></label>' +
           '<label class="campo"><span>Link <span class="dica">(https://)</span></span><input name="link" type="url" inputmode="url" placeholder="https://" value="' + u.escapeHtml(v.link) + '"></label>' +
           '<label class="campo"><span>Preço (R$)</span><input name="preco" type="number" min="0" step="0.01" inputmode="decimal" value="' + u.escapeHtml(valorCampo(v.preco)) + '"></label>' +
+        '</div>' +
+        '<details class="mini"' + (p ? ' open' : '') + '><summary>Mais detalhes (comissão, nota, status, etapas)</summary>' +
+        '<div class="campos campos-3">' +
           '<label class="campo"><span>Comissão % <span class="dica">(vazio = não verificada)</span></span><input name="comissaoPct" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="' + u.escapeHtml(valorCampo(v.comissaoPct)) + '"></label>' +
           '<label class="campo"><span>Nota (0–100)</span><input name="nota" type="number" min="0" max="100" step="1" inputmode="numeric" value="' + u.escapeHtml(valorCampo(v.nota)) + '"></label>' +
           '<label class="campo"><span>Classificação</span><select name="classificacao">' + opcoes(d.CLASSIFICACOES, v.classificacao, 'Não informada') + '</select></label>' +
@@ -77,7 +82,7 @@
                 '<span>' + (i + 1) + '. ' + u.escapeHtml(e.rotulo) + '</span></label></li>';
             }).join('') +
           '</ul></fieldset>' +
-        '</div>' +
+        '</div></details>' +
         '<div class="acoes-linha">' +
           '<button type="submit" class="btn btn-primario">' + (p ? 'Salvar alterações' : 'Adicionar produto') + '</button>' +
           (p ? '<button type="button" class="btn" data-acao="cancelar-edicao">Cancelar edição</button>' : '') +
@@ -266,30 +271,34 @@
   function htmlLinha(l) {
     var p = l.p;
     var id = u.escapeHtml(p.id);
-    return '<tr>' +
+    var aberta = !!tela.abertos[p.id];
+    return '<tr' + (aberta ? ' class="aberta"' : '') + '>' +
       '<th scope="row" class="celula-titulo" data-rotulo="Produto">' + u.linkHtml(p.link, p.nome) +
         (p.observacoes ? '<div class="suave" style="font-weight:400;font-size:.875rem">' + u.escapeHtml(p.observacoes) + '</div>' : '') +
       '</th>' +
-      '<td data-rotulo="Plataforma">' + u.etiquetaPlataforma(p.plataforma) + '</td>' +
+      '<td class="extra" data-rotulo="Plataforma">' + u.etiquetaPlataforma(p.plataforma) + '</td>' +
       '<td class="num" data-rotulo="Preço">' + u.reais(p.preco) + '</td>' +
-      '<td class="num" data-rotulo="Comissão %"><span>' +
+      '<td class="num extra" data-rotulo="Comissão %"><span>' +
         '<label class="sr" for="pct-' + id + '">Comissão % de ' + u.escapeHtml(p.nome) + '</label>' +
         '<input id="pct-' + id + '" class="campo-pct" type="number" min="0" max="100" step="0.1" inputmode="decimal" placeholder="não verif." ' +
           'data-acao="pct" data-produto="' + id + '" data-foco="pct-' + id + '" value="' + u.escapeHtml(valorCampo(p.comissaoPct)) + '">' +
       '</span></td>' +
       '<td class="num" data-rotulo="Comissão/venda">' + u.valorComissao(l.cv) + '</td>' +
-      '<td class="num" data-rotulo="Vendas p/ meta">' + (l.vm.vendas === null ? '—' : u.numero(l.vm.vendas) +
+      '<td class="num extra" data-rotulo="Vendas p/ meta">' + (l.vm.vendas === null ? '—' : u.numero(l.vm.vendas) +
         (l.vm.estimada ? '<span class="estimada" aria-label=" (estimada)">*</span>' : '')) + '</td>' +
-      '<td class="num" data-rotulo="Nota">' + u.numero(p.nota) + '</td>' +
-      '<td data-rotulo="Classificação">' + (p.classificacao ? u.escapeHtml(p.classificacao) : '<span class="suave">—</span>') + '</td>' +
+      '<td class="num extra" data-rotulo="Nota">' + u.numero(p.nota) + '</td>' +
+      '<td class="extra" data-rotulo="Classificação">' + (p.classificacao ? u.escapeHtml(p.classificacao) : '<span class="suave">—</span>') + '</td>' +
       '<td data-rotulo="Status"><span>' +
         '<label class="sr" for="status-' + id + '">Status de ' + u.escapeHtml(p.nome) + '</label>' +
         '<select id="status-' + id + '" data-acao="status" data-produto="' + id + '" data-foco="status-' + id + '">' + opcoes(d.STATUS, p.status) + '</select>' +
       '</span></td>' +
-      '<td data-rotulo="Ações"><div class="acoes-celula">' +
+      '<td class="extra" data-rotulo="Ações"><div class="acoes-celula">' +
+        (p.status === 'postado' ? '<button type="button" class="btn btn-pequeno btn-escuro" data-acao="resultado" data-produto="' + id + '">Lançar resultado</button>' : '') +
         '<button type="button" class="btn btn-pequeno" data-acao="editar" data-produto="' + id + '" aria-label="Editar ' + u.escapeHtml(p.nome) + '">Editar</button>' +
         '<button type="button" class="btn btn-pequeno btn-perigo" data-acao="excluir" data-produto="' + id + '" aria-label="Excluir ' + u.escapeHtml(p.nome) + '">Excluir</button>' +
       '</div></td>' +
+      '<td class="so-celular"><button type="button" class="btn-link" data-acao="detalhes" data-produto="' + id + '" data-foco="detalhes-' + id + '" aria-expanded="' + aberta + '">' +
+        (aberta ? 'Menos detalhes' : 'Mais detalhes') + '</button></td>' +
     '</tr>';
   }
 
@@ -327,13 +336,20 @@
       '<div class="barra-ferramentas">' + htmlFiltros(linhas) +
         '<label class="campo"><span>Buscar por nome</span><input type="search" id="busca-produtos" data-foco="busca" value="' + u.escapeHtml(tela.busca) + '" autocomplete="off"></label>' +
       '</div>' +
-      '<div id="lista-produtos">' + htmlLista(estado, linhas) + '</div>';
+      '<div id="lista-produtos">' + htmlLista(estado, linhas) + '</div>' +
+      '<details class="bloco dobra" id="dobra-pesquisas"' + (tela.pesquisasAberto ? ' open' : '') + '>' +
+        '<summary>Documentos da Pesquisa Diária (' + CA.views.pesquisas.quantos(estado) + ')</summary>' +
+        '<div class="bloco-corpo" id="area-pesquisas"></div></details>';
     tela.erroForm = '';
 
     var form = el.querySelector('#form-produto');
     var dobra = el.querySelector('#dobra-form');
 
     dobra.addEventListener('toggle', function () { tela.formAberto = dobra.open; });
+
+    var dobraPesq = el.querySelector('#dobra-pesquisas');
+    dobraPesq.addEventListener('toggle', function () { tela.pesquisasAberto = dobraPesq.open; });
+    CA.views.pesquisas.renderEmbutido(el.querySelector('#area-pesquisas'), ctx);
 
     var dobraImport = el.querySelector('#dobra-importar');
     var formImport = el.querySelector('#form-importar');
@@ -432,6 +448,15 @@
 
       if (acao === 'gerar') {
         CA.gerador.abrir(ctx);
+      } else if (acao === 'detalhes') {
+        tela.abertos[id] = !tela.abertos[id];
+        var tr = alvo.closest('tr');
+        tr.classList.toggle('aberta', tela.abertos[id]);
+        alvo.textContent = tela.abertos[id] ? 'Menos detalhes' : 'Mais detalhes';
+        alvo.setAttribute('aria-expanded', String(tela.abertos[id]));
+      } else if (acao === 'resultado') {
+        CA.views.resultados.preselecionar(id);
+        window.location.hash = '#resultados';
       } else if (acao === 'filtro') {
         tela.filtro = alvo.getAttribute('data-valor');
         ctx.renderizar();

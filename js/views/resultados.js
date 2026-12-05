@@ -32,11 +32,13 @@
         '<div class="campos campos-3">' +
           '<label class="campo"><span>Data *</span><input name="data" type="date" required value="' + u.escapeHtml(tela.ultimaData || u.hoje()) + '"></label>' +
           '<label class="campo largo"><span>Produto *</span><select name="produtoId" required>' + opcoes + '</select></label>' +
+          '<label class="campo"><span>Vendas</span><input name="vendas" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
+          '<label class="campo"><span>Comissão (R$)</span><input name="comissao" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>' +
+        '</div>' +
+        '<details class="mini"><summary>Visualizações e cliques (opcional)</summary><div class="campos">' +
           '<label class="campo"><span>Visualizações</span><input name="visualizacoes" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
           '<label class="campo"><span>Cliques</span><input name="cliques" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
-          '<label class="campo"><span>Vendas</span><input name="vendas" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
-          '<label class="campo"><span>Comissão (R$)</span><input name="comissao" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></label>' +
-        '</div>' +
+        '</div></details>' +
         '<div class="acoes-linha"><button type="submit" class="btn btn-primario">Lançar resultado</button></div>' +
       '</form></div>';
   }
@@ -142,6 +144,10 @@
       '<div class="bloco"><div class="bloco-titulo"><h3>Resumo por produto</h3></div><div class="bloco-corpo">' + htmlResumo(estado, lista) + '</div></div>';
 
     var form = el.querySelector('#form-resultado');
+    if (form && tela.focarVendas) {
+      tela.focarVendas = false;
+      setTimeout(function () { form.vendas.focus(); }, 0);
+    }
     if (form) {
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -151,6 +157,7 @@
         var erro = !u.isoValida(data) ? 'Informe uma data válida.' : !produtoId ? 'Escolha o produto.' : '';
         var numeros = ['visualizacoes', 'cliques', 'vendas', 'comissao'].map(function (k) { return u.lerNumero(f.get(k)); });
         if (!erro && numeros.some(function (n) { return n !== null && n < 0; })) erro = 'Os números não podem ser negativos.';
+        if (!erro && String(f.get('comissao') || '').trim() && numeros[3] === null) erro = 'Comissão inválida. Use só números, ex.: 4,80.';
         if (erro) {
           u.avisar(erro, 'erro');
           return;
@@ -194,5 +201,11 @@
   }
 
   CA.views = CA.views || {};
-  CA.views.resultados = { render: render };
+  /** Chamado pela tela Produtos: abre o formulário com o produto já escolhido. */
+  function preselecionar(id) {
+    tela.ultimoProduto = id;
+    tela.focarVendas = true;
+  }
+
+  CA.views.resultados = { render: render, preselecionar: preselecionar };
 })(window.CA = window.CA || {});

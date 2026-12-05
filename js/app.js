@@ -8,9 +8,10 @@
     { id: 'hoje', titulo: 'Hoje' },
     { id: 'produtos', titulo: 'Produtos' },
     { id: 'resultados', titulo: 'Resultados' },
-    { id: 'pesquisas', titulo: 'Pesquisas' },
-    { id: 'manual', titulo: 'Manual' }
+    { id: 'manual', titulo: 'Manual' } // aberto pelo ícone “?” do cabeçalho
   ];
+  // Endereços antigos que agora vivem dentro de outra tela.
+  var REDIRECIONAR = { pesquisas: 'produtos' };
 
   var estado;
   var main, seletor, faixa;
@@ -42,7 +43,7 @@
   function renderizar() {
     var rota = rotaAtual();
 
-    document.querySelectorAll('.abas a').forEach(function (a) {
+    document.querySelectorAll('.abas a, a.btn-icone[data-rota]').forEach(function (a) {
       if (a.getAttribute('data-rota') === rota.id) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
@@ -87,6 +88,8 @@
     var carregado = d.carregar();
     estado = carregado.estado;
 
+    var antigo = REDIRECIONAR[window.location.hash.replace(/^#/, '')];
+    if (antigo) history.replaceState(null, '', '#' + antigo);
     if (ROTAS.every(function (r) { return '#' + r.id !== window.location.hash; })) {
       history.replaceState(null, '', '#hoje');
     }
@@ -109,7 +112,11 @@
       }
     });
 
-    window.addEventListener('hashchange', aoMudarRota);
+    window.addEventListener('hashchange', function () {
+      var destino = REDIRECIONAR[window.location.hash.replace(/^#/, '')];
+      if (destino) { history.replaceState(null, '', '#' + destino); }
+      aoMudarRota();
+    });
 
     // Outra aba alterou os dados: recarrega para não sobrescrever.
     window.addEventListener('storage', function (e) {

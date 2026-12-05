@@ -1,14 +1,16 @@
-/* Tela Pesquisas: documentos da Pesquisa Diária (data, plataforma, título, link). */
+/* Documentos da Pesquisa Diária (data, plataforma, título, link). Aparece dentro da tela Produtos. */
 (function (CA) {
   'use strict';
   var u = CA.util;
   var d = CA.dados;
   var c = CA.calculos;
 
+  var tela = { formAberto: false };
+
   function htmlFormulario(estado) {
     var plat = estado.config.plataforma === 'todas' ? 'shopee' : estado.config.plataforma;
-    return '<div class="bloco"><div class="bloco-titulo"><h3>Adicionar pesquisa</h3></div>' +
-      '<form class="formulario bloco-corpo" id="form-pesquisa" novalidate>' +
+    return '<details class="mini"' + (tela.formAberto ? ' open' : '') + ' id="dobra-form-pesquisa"><summary>Adicionar documento à mão</summary>' +
+      '<form class="formulario" id="form-pesquisa" novalidate>' +
         '<div class="campos">' +
           '<label class="campo"><span>Data *</span><input name="data" type="date" required value="' + u.hoje() + '"></label>' +
           '<label class="campo"><span>Plataforma *</span><select name="plataforma">' + Object.keys(d.PLATAFORMAS).map(function (k) {
@@ -17,40 +19,30 @@
           '<label class="campo largo"><span>Título *</span><input name="titulo" required maxlength="200" placeholder="Pesquisa Diária ' + u.dataBR(u.hoje()) + '"></label>' +
           '<label class="campo largo"><span>Link do documento <span class="dica">(https://)</span></span><input name="link" type="url" inputmode="url" placeholder="https://"></label>' +
         '</div>' +
-        '<div class="acoes-linha"><button type="submit" class="btn btn-primario">Adicionar pesquisa</button></div>' +
-      '</form></div>';
+        '<div class="acoes-linha"><button type="submit" class="btn btn-primario">Adicionar documento</button></div>' +
+      '</form></details>';
   }
 
   function htmlLista(lista) {
     if (!lista.length) {
-      return '<div class="vazio"><p>Nenhuma Pesquisa Diária registrada. Depois de rodar a pesquisa, guarde aqui o link do documento.</p></div>';
+      return '<div class="vazio"><p>Nenhum documento ainda. Ao importar pelo “Gerar produtos do dia” com o link do documento, ele aparece aqui.</p></div>';
     }
-    var linhas = lista.slice().sort(function (a, b) { return b.data.localeCompare(a.data); }).map(function (p) {
-      return '<tr>' +
-        '<th scope="row" class="celula-titulo" data-rotulo="Título">' + u.linkHtml(p.link, p.titulo) + '</th>' +
-        '<td data-rotulo="Data">' + u.dataBR(p.data) + '</td>' +
-        '<td data-rotulo="Plataforma">' + u.etiquetaPlataforma(p.plataforma) + '</td>' +
-        '<td data-rotulo="Link">' + (u.linkSeguro(p.link) ? '<a href="' + u.escapeHtml(p.link) + '" target="_blank" rel="noopener noreferrer">Abrir</a>'
-          : p.link ? '<span class="suave">link sem https://</span>' : '<span class="suave">—</span>') + '</td>' +
-        '<td data-rotulo="Ações"><button type="button" class="btn btn-pequeno btn-perigo" data-acao="excluir" data-id="' + u.escapeHtml(p.id) + '"' +
-          ' aria-label="Excluir ' + u.escapeHtml(p.titulo) + '">Excluir</button></td>' +
-      '</tr>';
-    }).join('');
-    return '<div class="tabela-envoltorio"><table class="tabela">' +
-      '<caption class="sr">Pesquisas Diárias, da mais recente para a mais antiga</caption>' +
-      '<thead><tr><th scope="col">Título</th><th scope="col">Data</th><th scope="col">Plataforma</th><th scope="col">Link</th><th scope="col">Ações</th></tr></thead>' +
-      '<tbody>' + linhas + '</tbody></table></div>';
+    return '<ul class="lista-gerada">' + lista.slice().sort(function (a, b) { return b.data.localeCompare(a.data); }).map(function (p) {
+      return '<li><span class="nome">' + u.linkHtml(p.link, p.titulo) + '</span>' +
+        '<span class="suave">' + u.dataBR(p.data) + '</span>' + u.etiquetaPlataforma(p.plataforma) +
+        '<button type="button" class="btn btn-pequeno btn-perigo" data-acao="excluir-pesquisa" data-id="' + u.escapeHtml(p.id) + '"' +
+          ' aria-label="Excluir ' + u.escapeHtml(p.titulo) + '">Excluir</button></li>';
+    }).join('') + '</ul>';
   }
 
-  function render(el, ctx) {
+  /** Desenha a lista e o formulário dentro de um contêiner de outra tela. */
+  function renderEmbutido(el, ctx) {
     var estado = ctx.estado();
     var lista = c.pesquisasDaPlataforma(estado);
+    el.innerHTML = '<div class="formulario">' + htmlLista(lista) + htmlFormulario(estado) + '</div>';
 
-    el.innerHTML =
-      '<div class="titulo-tela"><h2 id="titulo-tela">Pesquisas</h2>' +
-        '<span class="subtitulo">' + u.plural(lista.length, 'documento', 'documentos') + '</span></div>' +
-      htmlFormulario(estado) +
-      '<div class="bloco"><div class="bloco-titulo"><h3>Pesquisas Diárias</h3></div><div class="bloco-corpo">' + htmlLista(lista) + '</div></div>';
+    var dobra = el.querySelector('#dobra-form-pesquisa');
+    dobra.addEventListener('toggle', function () { tela.formAberto = dobra.open; });
 
     var form = el.querySelector('#form-pesquisa');
     form.addEventListener('submit', function (e) {
@@ -64,26 +56,27 @@
         : link && !u.linkSeguro(link) ? 'O link precisa começar com https://.' : '';
       if (erro) { u.avisar(erro, 'erro'); return; }
       estado.pesquisas.push(d.normalizarPesquisa({ data: data, plataforma: f.get('plataforma'), titulo: titulo, link: link }));
+      tela.formAberto = false;
       ctx.salvar();
-      u.avisar('Pesquisa adicionada.');
+      u.avisar('Documento adicionado.');
     });
 
     el.addEventListener('click', function (e) {
-      var alvo = e.target.closest('[data-acao="excluir"]');
+      var alvo = e.target.closest('[data-acao="excluir-pesquisa"]');
       if (!alvo) return;
       var id = alvo.getAttribute('data-id');
       var p = estado.pesquisas.find(function (x) { return x.id === id; });
       if (!p) return;
-      u.confirmar({ titulo: 'Excluir pesquisa?', mensagem: '“' + p.titulo + '” (' + u.dataBR(p.data) + ') será removida da lista.', confirmar: 'Excluir' })
+      u.confirmar({ titulo: 'Excluir documento?', mensagem: '“' + p.titulo + '” (' + u.dataBR(p.data) + ') sai da lista.', confirmar: 'Excluir' })
         .then(function (ok) {
           if (!ok) return;
           estado.pesquisas = estado.pesquisas.filter(function (x) { return x.id !== id; });
           ctx.salvar();
-          u.avisar('Pesquisa excluída.');
+          u.avisar('Documento excluído.');
         });
     });
   }
 
   CA.views = CA.views || {};
-  CA.views.pesquisas = { render: render };
+  CA.views.pesquisas = { renderEmbutido: renderEmbutido, quantos: function (estado) { return c.pesquisasDaPlataforma(estado).length; } };
 })(window.CA = window.CA || {});
