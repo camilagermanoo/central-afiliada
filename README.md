@@ -26,6 +26,7 @@ Os prints usam dados de exemplo.
 
 1. **Escolha a plataforma** no seletor do cabeçalho (Todas, Shopee ou TikTok Shop). A escolha filtra todas as telas e fica salva.
 2. **Hoje**
+   - Toque em **Gerar produtos do dia** para trazer a Pesquisa Diária para a fila (veja abaixo).
    - Marque a rotina diária. O checklist recomeça a cada dia, e o histórico fica guardado.
    - Em **Próximos da fila** aparecem os 5 produtos pesquisados de maior nota. Toque em **Produzir** para abrir a comanda do vídeo.
    - Em cada comanda, marque as 8 etapas. Ao marcar **Postado**, o produto passa para o status “postado” com a data de hoje.
@@ -57,6 +58,21 @@ Os dados ficam **só no navegador** em que foram lançados (localStorage, chave 
 - **Apagar tudo:** engrenagem → **Apagar todos os dados** → digite `APAGAR` para confirmar.
 
 > Os arquivos de backup têm seus dados. Não coloque esses arquivos no repositório: o `.gitignore` já ignora `central-afiliada-backup-*.json`.
+
+## Gerar produtos do dia
+
+O botão fica na tela **Hoje** e em **Produtos**. O site é estático e não faz a pesquisa sozinho: ele prepara o pedido e recebe a resposta, em três passos.
+
+1. **Copiar o pedido:** escolha Shopee (casa e decoração) ou TikTok Shop (moda feminina) e toque em **Copiar pedido**. O texto “Pesquisa Diária” já leva:
+   - os produtos cadastrados daquela plataforma, para não repetir;
+   - os que estão em produção, para evitar produtos parecidos;
+   - o pedido de um bloco JSON no final do documento.
+2. **Colar na conversa:** o segundo botão abre uma conversa nova para colar o pedido. A pesquisa da Shopee precisa do Chrome conectado e da Shopee logada. A de moda vai na conversa com o prompt próprio.
+3. **Colar a resposta:** cole o JSON ou o documento inteiro (o site encontra o bloco JSON) e, se quiser, o link do documento. Ao importar:
+   - os produtos novos entram na fila como “pesquisado” e aparecem listados com nota, preço, comissão por venda e vendas para a meta;
+   - links repetidos são ignorados;
+   - o documento entra em **Pesquisas**;
+   - a rotina “Pesquisa Diária” do dia é marcada.
 
 ## Importar produtos
 
@@ -103,6 +119,7 @@ js/views/resultados.js
 js/views/pesquisas.js
 js/views/manual.js
 js/views/configuracoes.js
+js/views/gerador.js     pedido da Pesquisa Diária e importação dos produtos do dia
 js/app.js               inicialização e rotas (#hoje, #produtos, #resultados, #pesquisas, #manual)
 ```
 
