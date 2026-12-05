@@ -127,6 +127,18 @@
     '</div>';
   }
 
+  function cardGerar(produtos) {
+    var dia = u.hoje();
+    var deHoje = produtos.filter(function (p) { return p.dataPesquisa === dia; }).length;
+    return '<div class="destaque-gerar">' +
+      '<div><h3>Produtos do dia</h3>' +
+        '<p>' + (deHoje
+          ? u.plural(deHoje, 'produto pesquisado hoje', 'produtos pesquisados hoje') + '. Gere mais quando quiser.'
+          : 'Ainda sem produtos de hoje. Gere a Pesquisa Diária e importe a lista em poucos passos.') + '</p></div>' +
+      '<button type="button" class="btn btn-primario btn-grande" data-acao="gerar">Gerar produtos do dia</button>' +
+    '</div>';
+  }
+
   function render(el, ctx) {
     var estado = ctx.estado();
     var produtos = c.produtosDaPlataforma(estado);
@@ -134,6 +146,7 @@
 
     el.innerHTML =
       '<div class="titulo-tela"><h2 id="titulo-tela">Hoje</h2><span class="subtitulo">' + u.escapeHtml(dataExtensa) + '</span></div>' +
+      cardGerar(produtos) +
       '<div class="grade-2">' + cardMeta(estado, produtos) + cardRotina(estado) + '</div>' +
       cardComandas(produtos) +
       cardFila(estado, produtos);
@@ -167,6 +180,10 @@
     });
 
     el.addEventListener('click', function (e) {
+      if (e.target.closest('[data-acao="gerar"]')) {
+        CA.gerador.abrir(ctx);
+        return;
+      }
       var botao = e.target.closest('[data-acao="produzir"]');
       if (!botao) return;
       var produto = estado.produtos.find(function (p) { return p.id === botao.getAttribute('data-produto'); });

@@ -147,7 +147,7 @@
     var links = {};
     estado.produtos.forEach(function (p) { if (p.link) links[p.link.toLowerCase()] = true; });
 
-    var rel = { adicionados: [], duplicados: [], recusados: [] };
+    var rel = { adicionados: [], duplicados: [], recusados: [], produtos: [] };
     lista.forEach(function (item, i) {
       var n = i + 1;
       if (!item || typeof item !== 'object' || Array.isArray(item)) {
@@ -171,6 +171,7 @@
       estado.produtos.push(produto);
       if (link) links[link.toLowerCase()] = true;
       rel.adicionados.push(nome);
+      rel.produtos.push(produto);
     });
     return rel;
   }
@@ -319,7 +320,8 @@
 
     el.innerHTML =
       '<div class="titulo-tela"><h2 id="titulo-tela">Produtos</h2>' +
-        '<span class="subtitulo">' + u.plural(linhas.length, 'produto', 'produtos') + '</span></div>' +
+        '<span class="subtitulo">' + u.plural(linhas.length, 'produto', 'produtos') + '</span>' +
+        '<div class="acoes-linha"><button type="button" class="btn btn-primario" data-acao="gerar">Gerar produtos do dia</button></div></div>' +
       htmlFormulario(estado) +
       htmlImportacao() +
       '<div class="barra-ferramentas">' + htmlFiltros(linhas) +
@@ -428,7 +430,9 @@
       var acao = alvo.getAttribute('data-acao');
       var id = alvo.getAttribute('data-produto');
 
-      if (acao === 'filtro') {
+      if (acao === 'gerar') {
+        CA.gerador.abrir(ctx);
+      } else if (acao === 'filtro') {
         tela.filtro = alvo.getAttribute('data-valor');
         ctx.renderizar();
       } else if (acao === 'ordenar') {
@@ -469,5 +473,5 @@
   }
 
   CA.views = CA.views || {};
-  CA.views.produtos = { render: render };
+  CA.views.produtos = { render: render, importarLista: importarLista };
 })(window.CA = window.CA || {});
