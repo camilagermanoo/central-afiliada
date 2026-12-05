@@ -24,21 +24,27 @@ Os prints usam dados de exemplo.
 
 ## Como usar no dia a dia
 
-1. **Escolha a plataforma** no seletor do cabeçalho (Todas, Shopee ou TikTok Shop). A escolha filtra todas as telas e fica salva.
-2. **Hoje**
-   - Toque em **Gerar produtos do dia** para trazer a Pesquisa Diária para a fila (veja abaixo).
-   - Marque a rotina diária. O checklist recomeça a cada dia, e o histórico fica guardado.
-   - Em **Próximos da fila** aparecem os 5 produtos pesquisados de maior nota. Toque em **Produzir** para abrir a comanda do vídeo.
-   - Em cada comanda, marque as 8 etapas. Ao marcar **Postado**, o produto passa para o status “postado” com a data de hoje.
-3. **Produtos**
-   - Cadastre produtos, filtre por status e busque por nome.
-   - Edite a comissão % e o status direto na tabela. Clique nos cabeçalhos para ordenar.
-   - Produto sem comissão verificada aparece com `*` (comissão estimada em 8%).
-4. **Resultados**
-   - Depois de conferir o painel de afiliada (após 17h30), lance visualizações, cliques, vendas e comissão de cada produto.
-   - O card da meta, os totais, o resumo por produto e o gráfico do mês são atualizados na hora.
-5. **Pesquisas:** guarde o link de cada documento da Pesquisa Diária.
-6. **Manual:** regras fixas, fórmulas, fluxo de cada vídeo, regras de retenção e padrões do CapCut.
+O site tem 3 abas (**Hoje · Produtos · Resultados**) e o **?** para o Manual. A plataforma escolhida no cabeçalho (Todas, Shopee ou TikTok Shop) filtra tudo e fica salva.
+
+**Hoje** é um roteiro em 4 passos. O passo atual fica em destaque, e os concluídos se recolhem.
+
+1. **Gerar produtos:** traz a Pesquisa Diária para a fila (veja abaixo).
+2. **Produzir:** toque em **Produzir** num dos melhores da fila. A comanda mostra só a próxima etapa, com um botão **Feito**. **Desfazer última** volta uma etapa, e **Ver todas as etapas** mostra a lista completa.
+3. **Postar:** quando as etapas terminam, o vídeo aparece aqui. Toque em **Postei e vinculei o produto**.
+4. **Lançar resultado:** depois das 17h30, preencha vendas e comissão de cada produto postado. Visualizações e cliques são opcionais, na aba Resultados.
+
+A **rotina do dia** marca sozinha a pesquisa, o vídeo postado e o resultado lançado. Ficam para marcar à mão só os créditos do Flow, o painel de afiliada e os comentários.
+
+**Produtos**
+- O cadastro pede só nome, plataforma, link e preço. O resto fica em **Mais detalhes**.
+- No celular, cada produto mostra o essencial. **Mais detalhes** abre comissão %, nota, classificação e ações.
+- Produto postado tem o atalho **Lançar resultado**.
+- Os documentos da Pesquisa Diária ficam no fim da tela.
+- Produto sem comissão verificada aparece com `*` (comissão estimada em 8%).
+
+**Resultados:** lançamentos com totais, resumo por produto e gráfico do mês.
+
+**?** (Manual): regras fixas, fórmulas, fluxo de cada vídeo, regras de retenção e padrões do CapCut.
 
 ### Fórmulas
 
@@ -61,18 +67,18 @@ Os dados ficam **só no navegador** em que foram lançados (localStorage, chave 
 
 ## Gerar produtos do dia
 
-O botão fica na tela **Hoje** e em **Produtos**. O site é estático e não faz a pesquisa sozinho: ele prepara o pedido e recebe a resposta, em três passos.
+O botão fica na tela **Hoje** e em **Produtos**. O site é estático e não faz a pesquisa sozinho: ele prepara o pedido e recebe a resposta, em dois passos.
 
-1. **Copiar o pedido:** escolha Shopee (casa e decoração) ou TikTok Shop (moda feminina) e toque em **Copiar pedido**. O texto “Pesquisa Diária” já leva:
-   - os produtos cadastrados daquela plataforma, para não repetir;
-   - os que estão em produção, para evitar produtos parecidos;
-   - o pedido de um bloco JSON no final do documento.
-2. **Colar na conversa:** o segundo botão abre uma conversa nova para colar o pedido. A pesquisa da Shopee precisa do Chrome conectado e da Shopee logada. A de moda vai na conversa com o prompt próprio.
-3. **Colar a resposta:** cole o JSON ou o documento inteiro (o site encontra o bloco JSON) e, se quiser, o link do documento. Ao importar:
-   - os produtos novos entram na fila como “pesquisado” e aparecem listados com nota, preço, comissão por venda e vendas para a meta;
+1. **Copiar o pedido:** escolha Shopee (casa e decoração) ou TikTok Shop (moda feminina).
+   - Na Shopee, o botão copia o pedido e já abre uma conversa nova numa aba. A pesquisa precisa do Chrome conectado e da Shopee logada.
+   - Na moda, o pedido vai na conversa com o prompt próprio.
+   - O pedido “Pesquisa Diária” leva os produtos já cadastrados (para não repetir), os que estão em produção (para evitar parecidos) e o pedido de um bloco JSON no final do documento.
+2. **Colar a resposta:** cole o documento inteiro (o site encontra o bloco JSON) e toque em **Importar produtos**. Ao importar:
+   - os produtos novos entram na fila e aparecem listados com nota, preço, comissão por venda e vendas para a meta;
    - links repetidos são ignorados;
-   - o documento entra em **Pesquisas**;
    - a rotina “Pesquisa Diária” do dia é marcada.
+
+Em **Opções**, dá para guardar o link do documento (ele vai para os documentos da Pesquisa Diária) e ver o texto do pedido.
 
 ## Importar produtos
 
@@ -116,11 +122,11 @@ js/calculos.js          fórmulas de comissão, meta e totais
 js/views/hoje.js
 js/views/produtos.js
 js/views/resultados.js
-js/views/pesquisas.js
+js/views/pesquisas.js   documentos da Pesquisa Diária (dentro de Produtos)
 js/views/manual.js
 js/views/configuracoes.js
 js/views/gerador.js     pedido da Pesquisa Diária e importação dos produtos do dia
-js/app.js               inicialização e rotas (#hoje, #produtos, #resultados, #pesquisas, #manual)
+js/app.js               inicialização e rotas (#hoje, #produtos, #resultados, #manual)
 ```
 
 Os scripts são clássicos (carregados em ordem com `defer`), e não módulos ES. Assim o site funciona tanto abrindo o arquivo direto do disco quanto no GitHub Pages.
