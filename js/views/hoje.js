@@ -129,6 +129,27 @@
     '</form>';
   }
 
+  function cardHorarios() {
+    var hz = CA.horarios;
+    var lista = hz.hoje();
+    var proximo = lista.filter(function (x) { return x.situacao === 'proximo'; })[0];
+    return '<div class="bloco">' +
+      '<div class="bloco-titulo"><h3>Horários de hoje</h3>' +
+        '<a class="btn-link" href="#manual" data-acao="ver-semana">Ver a semana</a></div>' +
+      '<div class="bloco-corpo">' +
+        '<p class="passo-dica">' + (proximo
+          ? 'Próximo: <strong>' + proximo.hora + '</strong>' + (proximo.forte ? ' ★ conversão ou desejo' : ' · descoberta, demonstração ou UGC')
+          : 'Os horários de hoje já passaram.') + '</p>' +
+        '<ul class="horarios">' + lista.map(function (x) {
+          return '<li class="horario ' + x.situacao + (x.forte ? ' forte' : '') + '">' +
+            (x.forte ? '<span aria-hidden="true">★ </span>' : '') + x.hora +
+            '<span class="sr">' + (x.forte ? ', horário forte' : '') + (x.situacao === 'proximo' ? ', próximo' : x.situacao === 'passou' ? ', já passou' : '') + '</span></li>';
+        }).join('') + '</ul>' +
+        '<p class="legenda">★ ' + hz.LEGENDA_FORTE + ' ' + hz.LEGENDA_OUTROS + '</p>' +
+      '</div>' +
+    '</div>';
+  }
+
   /** Data (AAAA-MM-DD) em que o vídeo completa a semana e o resultado pode ser lançado. */
   function liberaEm(postadoEm) {
     var p = String(postadoEm).split('-').map(Number);
@@ -240,7 +261,8 @@
         passo('produzir', 2, 'Produzir', situacao('produzir'), resumoProduzir, corpoProduzir) +
         passo('postar', 3, 'Postar', situacao('postar'), resumoPostar, corpoPostar) +
         passo('lancar', 4, 'Lançar resultado', situacao('lancar'), resumoLancar, corpoLancar) +
-      '</div>';
+      '</div>' +
+      cardHorarios();
 
     function acharProduto(id) {
       return estado.produtos.find(function (p) { return p.id === id; });
@@ -268,7 +290,9 @@
       var acao = alvo.getAttribute('data-acao');
       var produto = acharProduto(alvo.getAttribute('data-produto'));
 
-      if (acao === 'gerar') {
+      if (acao === 'ver-semana') {
+        if (CA.views.manual && CA.views.manual.abrir) CA.views.manual.abrir('horarios');
+      } else if (acao === 'gerar') {
         CA.gerador.abrir(ctx);
       } else if (acao === 'alternar') {
         var id = alvo.getAttribute('data-passo');

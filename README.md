@@ -35,6 +35,8 @@ O site tem 3 abas (**Hoje · Produtos · Resultados**) e o **?** para o Manual. 
 
 Os produtos da fila continuam à vista no passo **Produzir**, mesmo com um vídeo em produção. Um vídeo só aparece em **Lançar resultado** uma semana depois de postado.
 
+O card **Horários de hoje** mostra a grade de postagem do dia, com o próximo horário em destaque e os horários fortes (★) para vídeos de conversão e desejo. **Ver a semana** abre a grade completa no Manual.
+
 **Produtos**
 - O cadastro pede só nome, plataforma, link e preço. O resto fica em **Mais detalhes**.
 - No celular, cada produto mostra o essencial. **Mais detalhes** abre comissão %, nota, classificação e ações.
@@ -118,6 +120,7 @@ css/estilo.css
 js/util.js              formatação (R$, datas pt-BR), escape de HTML, ids, diálogos
 js/dados.js             localStorage, versão, migração, exportar/importar
 js/calculos.js          fórmulas de comissão, meta e totais
+js/horarios.js         grade de horários de postagem da semana
 js/views/hoje.js
 js/views/produtos.js
 js/views/resultados.js

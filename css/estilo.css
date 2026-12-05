@@ -817,3 +817,26 @@ details.mini > :not(summary) { margin-top: 6px; }
 .abas a { white-space: nowrap; padding: 0 6px; }
 .btn-link { flex: 0 0 auto; white-space: nowrap; }
 @media (max-width: 380px) { .abas a { font-size: .9375rem; } }
+
+/* ---------- Horários de postagem ---------- */
+
+.horarios { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.horario {
+  padding: 6px 12px; border-radius: var(--pilula); font-weight: 700; font-size: .9375rem;
+  background: var(--superficie-2); border: 1px solid var(--linha); color: var(--texto);
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.horario.forte { background: var(--amarelo-claro); color: var(--amarelo-texto); border-color: transparent; }
+.horario.passou { opacity: .45; text-decoration: line-through; }
+.horario.proximo { background: var(--laranja); color: var(--primario-texto); border-color: transparent; box-shadow: 0 0 0 3px var(--laranja-claro, rgba(244, 115, 33, .25)); }
+
+.rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.grade-horarios { border-collapse: collapse; width: 100%; min-width: 560px; font-variant-numeric: tabular-nums; }
+.grade-horarios th, .grade-horarios td { padding: 8px 6px; text-align: left; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+.grade-horarios thead th { font-size: .875rem; }
+.grade-horarios tbody th { color: var(--texto-suave); font-weight: 600; }
+.grade-horarios td.forte { font-weight: 800; color: var(--acento-texto); }
+.grade-horarios .hoje { background: var(--salvia-claro); }
+.bloco-titulo .btn-link { text-transform: none; letter-spacing: normal; font-size: .9375rem; }
+.manual, .manual > *, .dobra .conteudo { min-width: 0; max-width: 100%; }
+.rolagem { max-width: 100%; }

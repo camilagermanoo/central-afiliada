@@ -5,6 +5,31 @@
 
   // Lembra quais seções estão abertas enquanto a página estiver aberta.
   var abertas = { regras: true };
+  var rolarPara = null;
+
+  /** Abre uma seção e rola até ela no próximo desenho da tela. */
+  function abrir(id) { abertas[id] = true; rolarPara = id; }
+
+  function tabelaHorarios() {
+    var hz = CA.horarios;
+    var hojeDia = new Date().getDay();
+    var cab = hz.ORDEM_SEMANA.map(function (d) {
+      return '<th scope="col"' + (d === hojeDia ? ' class="hoje"' : '') + '>' + hz.DIAS[d] + '</th>';
+    }).join('');
+    var colunas = hz.ORDEM_SEMANA.map(function (d) { return hz.horariosDoDia(d); });
+    var linhas = '';
+    for (var i = 0; i < colunas[0].length; i++) {
+      linhas += '<tr><th scope="row">' + (i + 1) + '</th>' + colunas.map(function (col, j) {
+        var x = col[i];
+        var classes = (x.forte ? 'forte' : '') + (hz.ORDEM_SEMANA[j] === hojeDia ? ' hoje' : '');
+        return '<td' + (classes.trim() ? ' class="' + classes.trim() + '"' : '') + '>' +
+          (x.forte ? '<span aria-hidden="true">★ </span><span class="sr">forte: </span>' : '') + x.hora + '</td>';
+      }).join('') + '</tr>';
+    }
+    return '<p>Horário de Brasília. ★ ' + hz.LEGENDA_FORTE + ' ' + hz.LEGENDA_OUTROS + '</p>' +
+      '<div class="rolagem"><table class="grade-horarios"><thead><tr><th scope="col">#</th>' + cab + '</tr></thead><tbody>' +
+      linhas + '</tbody></table></div>';
+  }
 
   function secao(id, titulo, conteudo) {
     return '<details class="dobra" id="manual-' + id + '"' + (abertas[id] ? ' open' : '') + '>' +
@@ -86,6 +111,7 @@
       '<div class="manual">' +
         secao('regras', 'Regras fixas', regras) +
         secao('formulas', 'Fórmulas de comissão', formulas) +
+        secao('horarios', 'Grade de horários', tabelaHorarios()) +
         secao('fluxo', 'Fluxo de cada vídeo', fluxo) +
         secao('retencao', '12 regras de retenção', retencao) +
         secao('capcut', 'Padrões do CapCut', capcut) +
@@ -95,8 +121,13 @@
     el.querySelectorAll('details.dobra').forEach(function (det) {
       det.addEventListener('toggle', function () { abertas[det.id.replace('manual-', '')] = det.open; });
     });
+    if (rolarPara) {
+      var alvo = el.querySelector('#manual-' + rolarPara);
+      rolarPara = null;
+      if (alvo) setTimeout(function () { alvo.scrollIntoView({ block: 'start' }); }, 0);
+    }
   }
 
   CA.views = CA.views || {};
-  CA.views.manual = { render: render };
+  CA.views.manual = { render: render, abrir: abrir };
 })(window.CA = window.CA || {});
