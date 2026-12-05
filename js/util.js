@@ -166,7 +166,33 @@
     });
   }
 
+  /* ---------- Pedaços de HTML usados em várias telas ---------- */
+
+  function etiquetaPlataforma(plataforma) {
+    var nome = CA.dados.PLATAFORMAS[plataforma] || plataforma;
+    return '<span class="etiqueta etiqueta-' + escapeHtml(plataforma) + '">' + escapeHtml(nome) + '</span>';
+  }
+
+  /** Valor em R$ com "*" quando a comissão é estimada (comissaoPct null). */
+  function valorComissao(resultado) {
+    return reais(resultado.valor) + (resultado.estimada ? '<span class="estimada" aria-label=" (estimada)">*</span>' : '');
+  }
+
+  function legendaEstimada(config) {
+    return '<p class="legenda">* comissão estimada em ' + escapeHtml(numero(config.comissaoPadrao)) + '%, não verificada</p>';
+  }
+
+  function barraProgresso(fracao, rotulo, classeExtra) {
+    var pct = Math.max(0, Math.min(100, Math.round((Number(fracao) || 0) * 100)));
+    return '<div class="barra' + (classeExtra ? ' ' + classeExtra : '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" ' +
+      'aria-valuenow="' + pct + '" aria-label="' + escapeHtml(rotulo) + '"><span style="width:' + pct + '%"></span></div>';
+  }
+
   CA.util = {
+    etiquetaPlataforma: etiquetaPlataforma,
+    valorComissao: valorComissao,
+    legendaEstimada: legendaEstimada,
+    barraProgresso: barraProgresso,
     escapeHtml: escapeHtml,
     linkSeguro: linkSeguro,
     linkHtml: linkHtml,
