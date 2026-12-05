@@ -128,6 +128,85 @@
     };
   }
 
+  /* ---------- Importação rápida por JSON ---------- */
+
+  var EXEMPLO_IMPORTACAO =
+    '[\n  {"nome":"...","plataforma":"shopee","link":"https://...","preco":29.99,"comissaoPct":null,"nota":81,"classificacao":"popular consolidado","dataPesquisa":"2026-12-05"}\n]';
+
+  /** Adiciona os itens válidos ao estado. Não duplica links já existentes. */
+  function importarLista(texto, estado) {
+    var lista;
+    try {
+      lista = JSON.parse(texto);
+    } catch (e) {
+      return { erro: 'O texto não é um JSON válido. Confira vírgulas, aspas e colchetes.' };
+    }
+    if (!Array.isArray(lista)) return { erro: 'A lista precisa começar com [ e terminar com ].' };
+    if (!lista.length) return { erro: 'A lista está vazia.' };
+
+    var links = {};
+    estado.produtos.forEach(function (p) { if (p.link) links[p.link.toLowerCase()] = true; });
+
+    var rel = { adicionados: [], duplicados: [], recusados: [] };
+    lista.forEach(function (item, i) {
+      var n = i + 1;
+      if (!item || typeof item !== 'object' || Array.isArray(item)) {
+        rel.recusados.push('Item ' + n + ': não é um objeto { }.');
+        return;
+      }
+      var nome = typeof item.nome === 'string' ? item.nome.trim() : '';
+      if (!nome || nome === '...') { rel.recusados.push('Item ' + n + ': sem nome.'); return; }
+      if (!d.plataformaValida(item.plataforma)) {
+        rel.recusados.push('Item ' + n + ' (' + nome + '): plataforma inválida — use "shopee" ou "tiktok".');
+        return;
+      }
+      var link = typeof item.link === 'string' ? item.link.trim() : '';
+      if (link && links[link.toLowerCase()]) { rel.duplicados.push(nome); return; }
+      var dados = {};
+      Object.keys(item).forEach(function (k) { dados[k] = item[k]; });
+      dados.id = null; // sempre gera id novo
+      if (!dados.status) dados.status = 'pesquisado';
+      var produto = d.normalizarProduto(dados);
+      d.definirStatus(produto, produto.status);
+      estado.produtos.push(produto);
+      if (link) links[link.toLowerCase()] = true;
+      rel.adicionados.push(nome);
+    });
+    return rel;
+  }
+
+  function htmlRelatorio(rel) {
+    if (!rel) return '';
+    if (rel.erro) return '<p class="erro-campo" role="alert">' + u.escapeHtml(rel.erro) + '</p>';
+    var partes = ['<p class="forte">' + u.plural(rel.adicionados.length, 'produto adicionado', 'produtos adicionados') + '.</p>'];
+    if (rel.duplicados.length) {
+      partes.push('<p>' + u.plural(rel.duplicados.length, 'link já existia e foi ignorado', 'links já existiam e foram ignorados') +
+        ': ' + u.escapeHtml(rel.duplicados.join(', ')) + '.</p>');
+    }
+    if (rel.recusados.length) {
+      partes.push('<p class="erro-campo">' + u.plural(rel.recusados.length, 'item recusado', 'itens recusados') + ':</p><ul>' +
+        rel.recusados.map(function (m) { return '<li>' + u.escapeHtml(m) + '</li>'; }).join('') + '</ul>');
+    }
+    return '<div role="status">' + partes.join('') + '</div>';
+  }
+
+  function htmlImportacao() {
+    return '<details class="bloco dobra bloco-rosa" id="dobra-importar"' + (tela.importAberto ? ' open' : '') + '>' +
+      '<summary>Importação rápida (JSON)</summary>' +
+      '<form class="formulario bloco-corpo" id="form-importar" novalidate>' +
+        '<div class="grade-2">' +
+          '<label class="campo"><span>Cole a lista de produtos em JSON</span>' +
+            '<textarea name="json" class="textarea-codigo" spellcheck="false" autocomplete="off">' + u.escapeHtml(tela.textoImport || '') + '</textarea></label>' +
+          '<div class="campo"><span>Formato esperado</span><pre class="dica-codigo">' + u.escapeHtml(EXEMPLO_IMPORTACAO) + '</pre>' +
+            '<p class="legenda">Obrigatórios: <strong>nome</strong> e <strong>plataforma</strong> ("shopee" ou "tiktok"). ' +
+            '"comissaoPct": null marca a comissão como não verificada. Links já cadastrados são ignorados.</p></div>' +
+        '</div>' +
+        htmlRelatorio(tela.relatorio) +
+        '<div class="acoes-linha"><button type="submit" class="btn btn-escuro">Importar produtos</button></div>' +
+      '</form>' +
+    '</details>';
+  }
+
   /* ---------- Lista ---------- */
 
   function linhasCalculadas(estado) {
@@ -242,6 +321,7 @@
       '<div class="titulo-tela"><h2 id="titulo-tela">Produtos</h2>' +
         '<span class="subtitulo">' + u.plural(linhas.length, 'produto', 'produtos') + '</span></div>' +
       htmlFormulario(estado) +
+      htmlImportacao() +
       '<div class="barra-ferramentas">' + htmlFiltros(linhas) +
         '<label class="campo"><span>Buscar por nome</span><input type="search" id="busca-produtos" data-foco="busca" value="' + u.escapeHtml(tela.busca) + '" autocomplete="off"></label>' +
       '</div>' +
@@ -252,6 +332,35 @@
     var dobra = el.querySelector('#dobra-form');
 
     dobra.addEventListener('toggle', function () { tela.formAberto = dobra.open; });
+
+    var dobraImport = el.querySelector('#dobra-importar');
+    var formImport = el.querySelector('#form-importar');
+    dobraImport.addEventListener('toggle', function () {
+      tela.importAberto = dobraImport.open;
+      if (!dobraImport.open) tela.relatorio = null;
+    });
+    formImport.json.addEventListener('input', function () { tela.textoImport = formImport.json.value; });
+    formImport.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var texto = formImport.json.value.trim();
+      tela.importAberto = true;
+      if (!texto) {
+        tela.relatorio = { erro: 'Cole a lista em JSON antes de importar.' };
+        ctx.renderizar();
+        return;
+      }
+      tela.relatorio = importarLista(texto, estado);
+      if (!tela.relatorio.erro && tela.relatorio.adicionados.length) {
+        tela.textoImport = '';
+        ctx.salvar();
+        u.avisar(u.plural(tela.relatorio.adicionados.length, 'produto importado', 'produtos importados') + '.');
+      } else {
+        tela.textoImport = texto;
+        ctx.renderizar();
+      }
+      var area = document.querySelector('#form-importar [role="status"], #form-importar [role="alert"]');
+      if (area) area.scrollIntoView({ block: 'nearest' });
+    });
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
