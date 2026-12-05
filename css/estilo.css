@@ -508,6 +508,11 @@ details.dobra.bloco-rosa > summary { background: var(--rosa); }
   .tabela .num { text-align: right; }
   .tabela tfoot td, .tabela tfoot th { font-weight: 800; border-top: var(--borda-grossa) solid var(--preto); }
   .tabela .acoes-celula { flex-wrap: nowrap; }
+  /* Desktop: números e botões não quebram; a tabela rola dentro do envoltório se precisar */
+  .tabela td, .tabela th { overflow-wrap: normal; }
+  .tabela .num, .tabela .acoes-celula .btn, .tabela td .etiqueta { white-space: nowrap; }
+  .tabela td select { min-width: 150px; }
+  .tabela .campo-pct { min-width: 112px; }
 }
 
 .legenda { font-size: .875rem; color: var(--texto-suave); margin: 8px 0 0; }
