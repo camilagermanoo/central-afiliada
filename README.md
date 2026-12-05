@@ -4,7 +4,7 @@ Site pessoal para gerir a operação de afiliada **Shopee** (casa e decoração)
 
 Com ele dá para:
 
-- acompanhar a rotina do dia;
+- seguir o roteiro do dia;
 - acompanhar cada vídeo da pesquisa até a postagem;
 - guardar os produtos pesquisados e as comissões reais;
 - lançar resultados e ver o progresso da meta;
@@ -33,7 +33,7 @@ O site tem 3 abas (**Hoje · Produtos · Resultados**) e o **?** para o Manual. 
 3. **Postar:** quando as etapas terminam, o vídeo aparece aqui. Toque em **Postei e vinculei o produto**.
 4. **Lançar resultado:** depois das 17h30, preencha vendas e comissão de cada produto postado. Visualizações e cliques são opcionais, na aba Resultados.
 
-A **rotina do dia** marca sozinha a pesquisa, o vídeo postado e o resultado lançado. Ficam para marcar à mão só os créditos do Flow, o painel de afiliada e os comentários.
+Os produtos da fila continuam à vista no passo **Produzir**, mesmo com um vídeo em produção. Um vídeo postado hoje só aparece em **Lançar resultado** a partir do dia seguinte.
 
 **Produtos**
 - O cadastro pede só nome, plataforma, link e preço. O resto fica em **Mais detalhes**.
@@ -75,8 +75,7 @@ O botão fica na tela **Hoje** e em **Produtos**. O site é estático e não faz
    - O pedido “Pesquisa Diária” leva os produtos já cadastrados (para não repetir), os que estão em produção (para evitar parecidos) e o pedido de um bloco JSON no final do documento.
 2. **Colar a resposta:** cole o documento inteiro (o site encontra o bloco JSON) e toque em **Importar produtos**. Ao importar:
    - os produtos novos entram na fila e aparecem listados com nota, preço, comissão por venda e vendas para a meta;
-   - links repetidos são ignorados;
-   - a rotina “Pesquisa Diária” do dia é marcada.
+   - links repetidos são ignorados.
 
 Em **Opções**, dá para guardar o link do documento (ele vai para os documentos da Pesquisa Diária) e ver o texto do pedido.
 

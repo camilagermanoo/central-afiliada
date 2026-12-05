@@ -222,8 +222,6 @@
           estado.pesquisas.push(d.normalizarPesquisa({ data: dia, plataforma: plat, titulo: tituloDocumento(plat), link: link }));
         }
         if (rel.produtos.length) {
-          if (!estado.rotina[dia]) estado.rotina[dia] = {};
-          estado.rotina[dia]['pesquisa-' + plat] = true;
           painel.colado = '';
           painel.linkDoc = '';
         }

@@ -34,9 +34,8 @@
 
   function resumo(estado) {
     return u.plural(estado.produtos.length, 'produto', 'produtos') + ', ' +
-      u.plural(estado.resultados.length, 'resultado', 'resultados') + ', ' +
-      u.plural(estado.pesquisas.length, 'pesquisa', 'pesquisas') + ' e ' +
-      u.plural(Object.keys(estado.rotina).length, 'dia de rotina', 'dias de rotina');
+      u.plural(estado.resultados.length, 'resultado', 'resultados') + ' e ' +
+      u.plural(estado.pesquisas.length, 'pesquisa', 'pesquisas');
   }
 
   function htmlPainel(estado) {
@@ -69,7 +68,7 @@
 
         '<section class="painel-secao" aria-labelledby="titulo-perigo">' +
           '<h3 id="titulo-perigo">Apagar dados</h3>' +
-          '<p>Remove produtos, resultados, pesquisas, rotina e configurações deste navegador. Não tem volta sem um backup.</p>' +
+          '<p>Remove produtos, resultados, pesquisas e configurações deste navegador. Não tem volta sem um backup.</p>' +
           '<div class="acoes-linha"><button type="button" class="btn btn-perigo" data-acao="apagar">Apagar todos os dados</button></div>' +
         '</section>' +
       '</div>';
