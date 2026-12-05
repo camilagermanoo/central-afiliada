@@ -109,7 +109,9 @@
           '</div>' +
         '</div>' +
         '<div class="acoes"><button type="button" class="btn btn-primario btn-pequeno" data-acao="produzir" data-produto="' +
-          u.escapeHtml(p.id) + '" data-foco="produzir-' + u.escapeHtml(p.id) + '">Produzir</button></div>' +
+          u.escapeHtml(p.id) + '" data-foco="produzir-' + u.escapeHtml(p.id) + '">Produzir</button>' +
+          '<button type="button" class="btn btn-pequeno" data-acao="feito-direto" data-produto="' + u.escapeHtml(p.id) +
+          '" title="Já postei este vídeo">Feito</button></div>' +
       '</li>';
     }).join('') + '</ol>';
     return html + (temEstimada ? u.legendaEstimada(cfg) : '');
@@ -277,6 +279,12 @@
           if (e2.id !== 'postado' && produto.etapas[e2.id]) { produto.etapas[e2.id] = false; break; }
         }
         ctx.salvar();
+      } else if (acao === 'feito-direto' && produto) {
+        // Vídeo feito e postado por fora do roteiro: marca todas as etapas de uma vez.
+        d.ETAPAS.forEach(function (et) { produto.etapas[et.id] = true; });
+        d.definirStatus(produto, 'postado');
+        ctx.salvar();
+        u.avisar('“' + produto.nome + '” marcado como postado.');
       } else if (acao === 'postar' && produto) {
         d.definirStatus(produto, 'postado');
         ctx.salvar();
