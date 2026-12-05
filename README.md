@@ -31,9 +31,9 @@ O site tem 3 abas (**Hoje · Produtos · Resultados**) e o **?** para o Manual. 
 1. **Gerar produtos:** traz a Pesquisa Diária para a fila (veja abaixo).
 2. **Produzir:** toque em **Produzir** num dos melhores da fila. A comanda mostra só a próxima etapa, com um botão **Feito**. **Desfazer última** volta uma etapa, e **Ver todas as etapas** mostra a lista completa. Se o vídeo já foi feito e postado por fora, **Feito** na fila marca o produto como postado de uma vez.
 3. **Postar:** quando as etapas terminam, o vídeo aparece aqui. Toque em **Postei e vinculei o produto**.
-4. **Lançar resultado:** depois das 17h30, preencha vendas e comissão de cada produto postado. Visualizações e cliques são opcionais, na aba Resultados.
+4. **Lançar resultado:** uma semana depois de postado, cada vídeo aparece aqui para lançar vendas, comissão e visualizações (se não vendeu, coloque 0). Até lá, ele fica na lista “Aguardando uma semana”, com a data em que libera. Cliques são opcionais, na aba Resultados.
 
-Os produtos da fila continuam à vista no passo **Produzir**, mesmo com um vídeo em produção. Um vídeo postado hoje só aparece em **Lançar resultado** a partir do dia seguinte.
+Os produtos da fila continuam à vista no passo **Produzir**, mesmo com um vídeo em produção. Um vídeo só aparece em **Lançar resultado** uma semana depois de postado.
 
 **Produtos**
 - O cadastro pede só nome, plataforma, link e preço. O resto fica em **Mais detalhes**.

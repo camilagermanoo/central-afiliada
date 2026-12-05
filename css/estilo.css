@@ -771,17 +771,23 @@ details.mini > :not(summary) { margin-top: 6px; }
 
 .lancar-lista { display: grid; gap: 10px; }
 .lancar-rapido {
-  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; align-items: end;
   padding: 12px 14px; border-radius: var(--raio-m);
   background: var(--superficie-2); border: 1px solid var(--linha);
 }
 .lancar-nome { grid-column: 1 / -1; font-weight: 700; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
 .lancar-nome a { color: var(--texto); }
 .lancar-rapido .btn { grid-column: 1 / -1; }
+.lancar-rapido .campo-views { grid-column: 1 / -1; }
+.aguardando { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.aguardando li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 0; color: var(--texto-suave); }
+.aguardando li + li { border-top: 1px solid var(--linha); }
+.aguardando .nome { color: var(--texto); font-weight: 600; }
+.aguardando .libera { margin-left: auto; font-size: .875rem; }
 @media (min-width: 640px) {
-  .lancar-rapido { grid-template-columns: minmax(0, 1fr) 110px 140px auto; }
+  .lancar-rapido { grid-template-columns: minmax(0, 1fr) 100px 130px 130px auto; }
   .lancar-nome { grid-column: auto; align-self: center; }
-  .lancar-rapido .btn { grid-column: auto; }
+  .lancar-rapido .btn, .lancar-rapido .campo-views { grid-column: auto; }
 }
 
 /* ---------- Produtos: cartão compacto no celular ---------- */

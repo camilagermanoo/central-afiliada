@@ -6,6 +6,7 @@
   var c = CA.calculos;
 
   var LIMITE_LANCAR = 5;
+  var DIAS_ESPERA = 7; // resultado de um vídeo só é lançado uma semana depois de postado
 
   var tela = { abertos: {} }; // passos concluídos que foram reabertos
 
@@ -123,8 +124,15 @@
       '<div class="lancar-nome">' + u.linkHtml(p.link, p.nome) + ' ' + u.etiquetaPlataforma(p.plataforma) + '</div>' +
       '<label class="campo"><span>Vendas</span><input name="vendas" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
       '<label class="campo"><span>Comissão (R$)</span><input name="comissao" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>' +
+      '<label class="campo campo-views"><span>Visualizações</span><input name="visualizacoes" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>' +
       '<button type="submit" class="btn btn-primario">Lançar</button>' +
     '</form>';
+  }
+
+  /** Data (AAAA-MM-DD) em que o vídeo completa a semana e o resultado pode ser lançado. */
+  function liberaEm(postadoEm) {
+    var p = String(postadoEm).split('-').map(Number);
+    return u.dataISO(new Date(p[0], p[1] - 1, p[2] + DIAS_ESPERA));
   }
 
   /* ---------- Render ---------- */
@@ -145,19 +153,21 @@
       .filter(function (p) { return p.status === 'pesquisado'; })
       .sort(function (a, b) { return b.nota - a.nota || a.nome.localeCompare(b.nome, 'pt-BR'); });
     var resultadosHoje = c.resultadosDaPlataforma(estado).filter(function (r) { return r.data === dia; });
-    var comResultadoHoje = {};
-    resultadosHoje.forEach(function (r) { comResultadoHoje[r.produtoId] = true; });
-    var paraLancar = produtos
-      // Vídeo postado hoje ainda não tem venda para conferir: entra a partir de amanhã.
-      .filter(function (p) { return p.status === 'postado' && p.postadoEm !== dia && !comResultadoHoje[p.id]; })
-      .sort(function (a, b) { return String(b.postadoEm).localeCompare(String(a.postadoEm)); });
+    // Cada vídeo recebe um resultado só, uma semana (DIAS_ESPERA) depois de postado.
+    var comResultado = {};
+    estado.resultados.forEach(function (r) { comResultado[r.produtoId] = true; });
+    var semResultado = produtos
+      .filter(function (p) { return p.status === 'postado' && !comResultado[p.id]; })
+      .sort(function (a, b) { return String(a.postadoEm).localeCompare(String(b.postadoEm)); });
+    var paraLancar = semResultado.filter(function (p) { var dias = u.diasDesde(p.postadoEm); return dias === null || dias >= DIAS_ESPERA; });
+    var aguardando = semResultado.filter(function (p) { return paraLancar.indexOf(p) < 0; });
 
     // Situação de cada passo
     var feito = {
       gerar: deHoje.length > 0,
       produzir: produzindo.length === 0 && fila.length === 0 && (prontos.length > 0 || postadosHoje.length > 0),
       postar: prontos.length === 0 && postadosHoje.length > 0,
-      lancar: resultadosHoje.length > 0
+      lancar: paraLancar.length === 0 && resultadosHoje.length > 0
     };
     var ordem = ['gerar', 'produzir', 'postar', 'lancar'];
     var atual = null;
@@ -203,20 +213,24 @@
       : postadosHoje.length ? u.plural(postadosHoje.length, 'vídeo postado hoje', 'vídeos postados hoje') + '.' : 'Nenhum vídeo pronto ainda.';
 
     // 4. Lançar resultado
-    var corpoLancar = paraLancar.length
+    var htmlAguardando = aguardando.length
+      ? '<p class="passo-dica">Aguardando uma semana:</p><ul class="aguardando">' + aguardando.map(function (p) {
+          var libera = liberaEm(p.postadoEm);
+          return '<li><span class="nome">' + u.escapeHtml(p.nome) + '</span> ' + u.etiquetaPlataforma(p.plataforma) +
+            '<span class="libera">libera em ' + u.dataBR(libera) + '</span></li>';
+        }).join('') + '</ul>'
+      : '';
+    var corpoLancar = (paraLancar.length
       ? '<div class="lancar-lista">' + paraLancar.slice(0, LIMITE_LANCAR).map(formLancar).join('') + '</div>' +
-        '<p class="legenda">' + (paraLancar.length > LIMITE_LANCAR ? 'Mais ' + (paraLancar.length - LIMITE_LANCAR) + ' produtos postados em ' : 'Visualizações e cliques: ') +
-        '<a href="#resultados">Resultados</a>.</p>'
-      : '<div class="vazio"><p>' + (produtos.some(function (p) { return p.status === 'postado' && p.postadoEm !== dia; })
-          ? 'Todos os produtos postados já têm resultado hoje.'
-          : postadosHoje.length
-            ? 'O vídeo postado hoje aparece aqui a partir de amanhã, quando já der para conferir as vendas.'
-            : 'Depois do primeiro vídeo postado, os resultados são lançados aqui.') + '</p></div>';
-    var resumoLancar = feito.lancar
-      ? u.reais(c.totais(resultadosHoje).comissao) + ' lançados hoje.'
-      : paraLancar.length
-        ? 'Depois das 17h30, lance vendas e comissão do painel de afiliada.'
-        : postadosHoje.length ? 'Nada para lançar hoje. Os vídeos de hoje entram amanhã.' : 'Nada para lançar ainda.';
+        (paraLancar.length > LIMITE_LANCAR ? '<p class="legenda">Mais ' + (paraLancar.length - LIMITE_LANCAR) + ' aparecem depois destes.</p>' : '')
+      : aguardando.length ? ''
+      : '<div class="vazio"><p>Uma semana depois de postar, cada vídeo aparece aqui para lançar vendas, comissão e visualizações.</p></div>') +
+      htmlAguardando;
+    var resumoLancar = paraLancar.length
+      ? u.plural(paraLancar.length, 'vídeo completou', 'vídeos completaram') + ' uma semana. Lance vendas, comissão e visualizações.'
+      : feito.lancar ? u.reais(c.totais(resultadosHoje).comissao) + ' lançados hoje.'
+      : aguardando.length ? 'Próximo libera em ' + u.dataBR(liberaEm(aguardando[0].postadoEm)) + '.'
+      : 'Nada para lançar ainda.';
 
     el.innerHTML =
       '<div class="titulo-tela"><h2 id="titulo-tela">Hoje</h2><span class="subtitulo">' + u.escapeHtml(dataExtensa) + '</span></div>' +
@@ -301,9 +315,10 @@
       var vendas = u.lerNumero(form.vendas.value);
       var comissao = u.lerNumero(form.comissao.value);
       if (form.comissao.value.trim() && comissao === null) { u.avisar('Comissão inválida. Use só números, ex.: 4,80.', 'erro'); return; }
-      if (vendas === null && comissao === null) { u.avisar('Preencha vendas ou comissão.', 'erro'); return; }
-      if ((vendas !== null && vendas < 0) || (comissao !== null && comissao < 0)) { u.avisar('Os números não podem ser negativos.', 'erro'); return; }
-      var r = d.normalizarResultado({ data: dia, produtoId: produto.id, vendas: vendas, comissao: comissao });
+      var visualizacoes = u.lerNumero(form.visualizacoes.value);
+      if (vendas === null && comissao === null && visualizacoes === null) { u.avisar('Preencha os campos. Se não vendeu, coloque 0.', 'erro'); return; }
+      if ((vendas !== null && vendas < 0) || (comissao !== null && comissao < 0) || (visualizacoes !== null && visualizacoes < 0)) { u.avisar('Os números não podem ser negativos.', 'erro'); return; }
+      var r = d.normalizarResultado({ data: dia, produtoId: produto.id, vendas: vendas, comissao: comissao, visualizacoes: visualizacoes });
       estado.resultados.push(r);
       ctx.salvar();
       u.avisar('Resultado lançado: ' + u.reais(r.comissao) + ' de “' + produto.nome + '”.');
