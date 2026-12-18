@@ -976,3 +976,15 @@ body[data-area="shopee"] { --cor: #ee4d2d; --cor-hover: #d73f21; --cor-texto: #f
 .chamada-muse p { margin: 0; }
 .chamada-muse .suave { color: var(--tinta-texto); }
 .chamada-muse .forte { color: var(--tinta-texto); font-size: 1.0625rem; }
+
+/* Carrosséis do Muse (área Shopee) */
+.lista-titulo { font-size: 1rem; margin: 18px 0 4px; }
+.carrossel-cartao { list-style: none; padding: 14px 16px; border-radius: 16px; background: var(--fundo); border: 1px solid var(--borda); display: grid; gap: 8px; }
+.carrossel-cartao p { margin: 0; }
+.carrossel-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.palavra-post { flex: none; font-weight: 700; font-size: .8125rem; letter-spacing: .04em; text-transform: uppercase; padding: 3px 10px; border-radius: 999px; background: var(--tinta); color: var(--tinta-texto); }
+.carrossel-produtos { list-style: none; margin: 8px 0 14px; padding: 0; display: grid; gap: 8px; }
+.carrossel-produtos li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.carrossel-nome { min-width: 0; overflow-wrap: anywhere; font-size: .9375rem; }
+#campos-carrossel { display: grid; gap: 2px; }
+#campos-carrossel[hidden] { display: none; }

@@ -28,7 +28,8 @@
       produtos: [],
       resultados: [],
       rotina: {},
-      pesquisas: []
+      pesquisas: [],
+      carrosseis: []
     };
   }
 
@@ -117,6 +118,19 @@
     };
   }
 
+  /** Carrossel do Muse (área Shopee): título, palavra do post, abertura da mensagem do Direct e os produtos, em ordem. */
+  function normalizarCarrossel(c) {
+    c = c || {};
+    return {
+      id: texto(c.id) || u.gerarId(),
+      data: dataOu(c.data, u.hoje()),
+      titulo: texto(c.titulo).slice(0, 200),
+      palavra: texto(c.palavra).slice(0, 60),
+      abertura: texto(c.abertura).slice(0, 2000),
+      produtoIds: lista(c.produtoIds).map(texto).filter(Boolean)
+    };
+  }
+
   function normalizarRotina(rotina) {
     var saida = {};
     if (!rotina || typeof rotina !== 'object' || Array.isArray(rotina)) return saida;
@@ -147,7 +161,8 @@
       produtos: numerar(lista(obj.produtos).map(normalizarProduto).filter(function (p) { return p.nome; })),
       resultados: lista(obj.resultados).map(normalizarResultado),
       rotina: normalizarRotina(obj.rotina),
-      pesquisas: lista(obj.pesquisas).map(normalizarPesquisa)
+      pesquisas: lista(obj.pesquisas).map(normalizarPesquisa),
+      carrosseis: lista(obj.carrosseis).map(normalizarCarrossel)
     };
   }
 
@@ -251,6 +266,7 @@
   }
 
   CA.dados = {
+    normalizarCarrossel: normalizarCarrossel,
     CHAVE: CHAVE,
     VERSAO: VERSAO,
     PLATAFORMAS: PLATAFORMAS,

@@ -38,7 +38,14 @@ Em **Marcados hoje** dá para desfazer os toques do dia. Se a pesquisa não rodo
 
 ### Área Shopee
 
-**Links** tem a mesma busca, para os produtos da Shopee, com **Copiar link** e **Copiar resposta**, e o **Colar do Muse**: cole a mensagem inteira do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados.
+**Links** guarda os carrosséis do Muse. Em **Colar do Muse**, cole a mensagem inteira (o texto e a lista com os links). O site separa:
+- o **título**, tirado do texto ("os links dos 10 luxos de casa…" vira "10 luxos de casa");
+- a **abertura** da mensagem do Direct (o "Oi! Aqui estão os links…");
+- os **produtos**, com o nome da mesma linha do link ou do texto logo acima. Dá para corrigir os nomes antes de salvar. Um link que já estava salvo entra no carrossel com o número antigo.
+
+Você digita a **palavra do post** (a que as pessoas comentam), que é opcional. Ao buscar pela palavra, pelo título, por um produto ou pelo número, aparece o carrossel com **Copiar mensagem do Direct** (abertura + a lista com nome e link de cada produto). Em **Ver produtos e editar** ficam o **Copiar link** de cada produto, a edição de título, palavra e abertura, e **Apagar carrossel** (os produtos continuam salvos).
+
+Os produtos soltos também aparecem na busca, com **Copiar link** e **Copiar resposta**.
 
 O texto do **Copiar resposta** pode ser mudado em **Texto da resposta** (use `{nome}`, `{link}` e `{numero}`). Cada produto ganha um número que só cresce (o do “comenta 12”).
 
