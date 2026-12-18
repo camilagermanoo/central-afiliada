@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&amp;display=swap">
-  <link rel="stylesheet" href="css/estilo.css?v=10">
+  <link rel="stylesheet" href="css/estilo.css?v=12">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23F47321'/%3E%3Crect x='13' y='6' width='6' height='20' rx='2' fill='%23fff'/%3E%3Crect x='6' y='13' width='20' height='6' rx='2' fill='%23fff'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -19,15 +19,7 @@
 
   <header class="cabecalho">
     <div class="cabecalho-linha">
-      <h1 class="marca"><a href="#links">Central de afiliada</a></h1>
-      <label class="seletor-plataforma">
-        <span class="sr">Plataforma</span>
-        <select id="plataforma">
-          <option value="todas">Todas</option>
-          <option value="shopee">Shopee</option>
-          <option value="tiktok">TikTok Shop</option>
-        </select>
-      </label>
+      <h1 class="marca"><a href="#inicio">Central de afiliada</a></h1>
       <button type="button" id="abrir-config" class="btn-icone" aria-label="Configurações" title="Configurações">
         <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="square">
           <circle cx="12" cy="12" r="3.2"/>
@@ -35,13 +27,11 @@
         </svg>
       </button>
     </div>
-    <nav class="abas" aria-label="Seções">
-      <a href="#links" data-rota="links">Links</a>
-      <a href="#hoje" data-rota="hoje">Hoje</a>
-      <a href="#produtos" data-rota="produtos">Produtos</a>
-      <a href="#resultados" data-rota="resultados">Resultados</a>
-      <a href="#manual" data-rota="manual" class="aba-manual" aria-label="Manual" title="Manual">?</a>
-    </nav>
+    <div class="area-troca" role="group" aria-label="Área">
+      <button type="button" data-area="tiktok">TikTok Shop</button>
+      <button type="button" data-area="shopee">Shopee</button>
+    </div>
+    <nav class="abas" id="abas" aria-label="Seções"></nav>
   </header>
 
   <div id="aviso-backup" class="faixa-backup"></div>
@@ -57,18 +47,18 @@
   <div id="avisos" class="avisos" role="status" aria-live="polite"></div>
 
   <!-- Scripts clássicos (não módulos) para funcionar abrindo o index.html direto do disco. A ordem importa. -->
-  <script defer src="js/util.js?v=10"></script>
-  <script defer src="js/dados.js?v=10"></script>
-  <script defer src="js/calculos.js?v=10"></script>
-  <script defer src="js/horarios.js?v=10"></script>
-  <script defer src="js/views/links.js?v=10"></script>
-  <script defer src="js/views/hoje.js?v=10"></script>
-  <script defer src="js/views/produtos.js?v=10"></script>
-  <script defer src="js/views/resultados.js?v=10"></script>
-  <script defer src="js/views/pesquisas.js?v=10"></script>
-  <script defer src="js/views/manual.js?v=10"></script>
-  <script defer src="js/views/configuracoes.js?v=10"></script>
-  <script defer src="js/views/gerador.js?v=10"></script>
-  <script defer src="js/app.js?v=10"></script>
+  <script defer src="js/util.js?v=12"></script>
+  <script defer src="js/dados.js?v=12"></script>
+  <script defer src="js/calculos.js?v=12"></script>
+  <script defer src="js/horarios.js?v=12"></script>
+  <script defer src="js/views/links.js?v=12"></script>
+  <script defer src="js/views/hoje.js?v=12"></script>
+  <script defer src="js/views/produtos.js?v=12"></script>
+  <script defer src="js/views/resultados.js?v=12"></script>
+  <script defer src="js/views/pesquisas.js?v=12"></script>
+  <script defer src="js/views/manual.js?v=12"></script>
+  <script defer src="js/views/configuracoes.js?v=12"></script>
+  <script defer src="js/views/gerador.js?v=12"></script>
+  <script defer src="js/app.js?v=12"></script>
 </body>
 </html>

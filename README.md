@@ -24,24 +24,27 @@ Os prints usam dados de exemplo.
 
 ## Como usar no dia a dia
 
-**Links** é a tela de abertura: serve para achar o link de um produto quando alguém pede.
-- Busque pelo nome (sem precisar de acento) ou pelo número do post (`12` ou `#12`).
-- **Copiar link** copia só o link. **Copiar resposta** copia uma mensagem pronta, que pode ser mudada em **Texto da resposta** (use `{nome}`, `{link}` e `{numero}`).
-- **Colar do Muse:** cole a mensagem inteira com os produtos do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados. Esses produtos entram com o status **Carrossel (Muse)** e não aparecem na fila de produção.
-- Cada produto ganha um número que só cresce (o do “comenta 12”). Produtos antigos recebem número na ordem em que foram cadastrados.
+O site tem duas áreas, escolhidas nos botões **TikTok Shop** e **Shopee** do cabeçalho. Cada uma tem as suas abas e a sua cor (preto com rosa no TikTok, laranja na Shopee), e o site abre na última área usada. O **?** abre o Manual nas duas.
 
-Além dela, o site tem as abas **Hoje · Produtos · Resultados** e o **?** para o Manual. A plataforma escolhida no cabeçalho (Todas, Shopee ou TikTok Shop) filtra tudo e fica salva.
+### Área TikTok Shop
 
-**Hoje** é um roteiro em 4 passos. O passo atual fica em destaque, e os concluídos se recolhem.
+**Hoje** mostra os produtos que a Pesquisa Diária trouxe (ela roda sozinha às 10h, no app do Claude, e importa os produtos aqui). Cada produto tem:
+- **Postei:** o produto vai para Postados;
+- **Descartar:** o produto sai da lista.
 
-1. **Gerar produtos:** traz a Pesquisa Diária para a fila (veja abaixo).
-2. **Produzir:** toque em **Produzir** num dos melhores da fila. A comanda mostra só a próxima etapa, com um botão **Feito**. **Desfazer última** volta uma etapa, e **Ver todas as etapas** mostra a lista completa. Se o vídeo já foi feito e postado por fora, **Feito** na fila marca o produto como postado de uma vez.
-3. **Postar:** quando as etapas terminam, o vídeo aparece aqui. Toque em **Postei e vinculei o produto**.
-4. **Lançar resultado:** uma semana depois de postado, cada vídeo aparece aqui para lançar vendas, comissão e visualizações (se não vendeu, coloque 0). Até lá, ele fica na lista “Aguardando uma semana”, com a data em que libera. Cliques são opcionais, na aba Resultados.
+Em **Marcados hoje** dá para desfazer os toques do dia. Se a pesquisa não rodou, **Gerar produtos à mão** abre o pedido para colar no Claude. No fim da tela fica a grade de **Horários de hoje**, com o próximo horário em destaque e os fortes (★) para vídeos de conversão e desejo.
 
-Os produtos da fila continuam à vista no passo **Produzir**, mesmo com um vídeo em produção. Um vídeo só aparece em **Lançar resultado** uma semana depois de postado.
+**Postados** guarda o que já foi postado. A lista fica escondida até você digitar: busque pelo nome (sem precisar de acento) ou pelo número (`12` ou `#12`). Aparecem até 20 resultados, os mais novos primeiro, com **Copiar link** e **Copiar resposta**.
 
-O card **Horários de hoje** mostra a grade de postagem do dia, com o próximo horário em destaque e os horários fortes (★) para vídeos de conversão e desejo. **Ver a semana** abre a grade completa no Manual.
+### Área Shopee
+
+**Links** funciona igual a Postados, para os produtos da Shopee, e tem o **Colar do Muse**: cole a mensagem inteira do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados.
+
+O texto do **Copiar resposta** pode ser mudado em **Texto da resposta** (use `{nome}`, `{link}` e `{numero}`). Cada produto ganha um número que só cresce (o do “comenta 12”).
+
+### Telas que ficaram fora do menu
+
+**Produtos** (lista completa, edição e importação em JSON) abre pelo link **Ver todos os produtos e editar**, em Postados e em Links. **Resultados** continua no endereço `#resultados`.
 
 **Produtos**
 - O cadastro pede só nome, plataforma, link e preço. O resto fica em **Mais detalhes**.
@@ -127,15 +130,15 @@ js/util.js              formatação (R$, datas pt-BR), escape de HTML, ids, di�
 js/dados.js             localStorage, versão, migração, exportar/importar
 js/calculos.js          fórmulas de comissão, meta e totais
 js/horarios.js         grade de horários de postagem da semana
-js/views/links.js        Links: busca, copiar link e Colar do Muse
-js/views/hoje.js
+js/views/links.js        Links (Shopee) e Postados (TikTok): busca, copiar link e Colar do Muse
+js/views/hoje.js         Hoje (TikTok): produtos da pesquisa com Postei e Descartar, e horários
 js/views/produtos.js
 js/views/resultados.js
 js/views/pesquisas.js   documentos da Pesquisa Diária (dentro de Produtos)
 js/views/manual.js
 js/views/configuracoes.js
 js/views/gerador.js     pedido da Pesquisa Diária e importação dos produtos do dia
-js/app.js               inicialização e rotas (#links, #hoje, #produtos, #resultados, #manual)
+js/app.js               inicialização, áreas TikTok Shop e Shopee e rotas (#hoje, #postados, #links, #produtos, #resultados, #manual)
 ```
 
 Os scripts são clássicos (carregados em ordem com `defer`), e não módulos ES. Assim o site funciona tanto abrindo o arquivo direto do disco quanto no GitHub Pages.

@@ -1,21 +1,31 @@
-/* Inicialização, rotas por hash (#links, #hoje, #produtos, #resultados, #pesquisas, #manual) e seletor de plataforma. */
+/* Inicialização, áreas (TikTok Shop e Shopee), rotas por hash (#hoje, #postados, #links, #produtos, #resultados, #pesquisas, #manual). */
 (function (CA) {
   'use strict';
   var u = CA.util;
   var d = CA.dados;
 
+  // area: a rota só existe nessa área (abrir o endereço dela troca a área). Sem area: vale nas duas.
   var ROTAS = [
-    { id: 'links', titulo: 'Links' },
-    { id: 'hoje', titulo: 'Hoje' },
+    { id: 'hoje', titulo: 'Hoje', area: 'tiktok' },
+    { id: 'postados', titulo: 'Postados', area: 'tiktok' },
+    { id: 'links', titulo: 'Links', area: 'shopee' },
     { id: 'produtos', titulo: 'Produtos' },
     { id: 'resultados', titulo: 'Resultados' },
     { id: 'manual', titulo: 'Manual' } // aberto pelo ícone “?” do cabeçalho
   ];
+  // Abas de cada área, na ordem do menu. O “?” do Manual entra no fim das duas.
+  var AREAS = {
+    tiktok: { nome: 'TikTok Shop', abas: ['hoje', 'postados'] },
+    shopee: { nome: 'Shopee', abas: ['links'] }
+  };
+
+  function areaAtual() { return estado.config.plataforma === 'shopee' ? 'shopee' : 'tiktok'; }
+  function rotaPorId(id) { return ROTAS.filter(function (r) { return r.id === id; })[0]; }
   // Endereços antigos que agora vivem dentro de outra tela.
   var REDIRECIONAR = { pesquisas: 'produtos' };
 
   var estado;
-  var main, seletor, faixa;
+  var main, faixa;
 
   /** Contexto entregue às telas: acesso ao estado e às ações comuns. */
   var ctx = {
@@ -37,20 +47,33 @@
   };
 
   function rotaAtual() {
-    var id = window.location.hash.replace(/^#/, '');
-    for (var i = 0; i < ROTAS.length; i++) if (ROTAS[i].id === id) return ROTAS[i];
-    return ROTAS[0];
+    return rotaPorId(window.location.hash.replace(/^#/, '')) || rotaPorId(AREAS[areaAtual()].abas[0]);
+  }
+
+  function desenharAbas(rota) {
+    var area = areaAtual();
+    document.body.setAttribute('data-area', area);
+    document.querySelectorAll('.area-troca button').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-area') === area));
+    });
+    var abas = AREAS[area].abas.map(function (id) {
+      var r = rotaPorId(id);
+      return '<a href="#' + id + '" data-rota="' + id + '"' + (id === rota.id ? ' aria-current="page"' : '') + '>' + u.escapeHtml(r.titulo) + '</a>';
+    });
+    abas.push('<a href="#manual" data-rota="manual" class="aba-manual" aria-label="Manual" title="Manual"' +
+      (rota.id === 'manual' ? ' aria-current="page"' : '') + '>?</a>');
+    document.getElementById('abas').innerHTML = abas.join('');
   }
 
   function renderizar() {
     var rota = rotaAtual();
-
-    document.querySelectorAll('.abas a, a.btn-icone[data-rota]').forEach(function (a) {
-      if (a.getAttribute('data-rota') === rota.id) a.setAttribute('aria-current', 'page');
-      else a.removeAttribute('aria-current');
-    });
-    seletor.value = estado.config.plataforma;
-    document.title = rota.titulo + ' · Central de afiliada';
+    // Abrir uma tela que só existe na outra área troca a área.
+    if (rota.area && rota.area !== areaAtual()) {
+      estado.config.plataforma = rota.area;
+      d.salvar(estado);
+    }
+    desenharAbas(rota);
+    document.title = rota.titulo + ' · ' + AREAS[areaAtual()].nome + ' · Central de afiliada';
 
     faixa.innerHTML = CA.configuracoes && CA.configuracoes.avisoBackup ? CA.configuracoes.avisoBackup(estado) : '';
 
@@ -84,7 +107,6 @@
 
   function iniciar() {
     main = document.getElementById('conteudo');
-    seletor = document.getElementById('plataforma');
     faixa = document.getElementById('aviso-backup');
 
     var carregado = d.carregar();
@@ -92,13 +114,26 @@
 
     var antigo = REDIRECIONAR[window.location.hash.replace(/^#/, '')];
     if (antigo) history.replaceState(null, '', '#' + antigo);
-    if (ROTAS.every(function (r) { return '#' + r.id !== window.location.hash; })) {
-      history.replaceState(null, '', '#links');
+    if (estado.config.plataforma !== 'shopee') estado.config.plataforma = 'tiktok'; // "todas" era do seletor antigo
+    if (!rotaPorId(window.location.hash.replace(/^#/, ''))) {
+      history.replaceState(null, '', '#' + AREAS[areaAtual()].abas[0]);
     }
 
-    seletor.addEventListener('change', function () {
-      estado.config.plataforma = seletor.value;
-      ctx.salvar();
+    document.querySelector('.area-troca').addEventListener('click', function (e) {
+      var botao = e.target.closest('[data-area]');
+      if (!botao) return;
+      var area = botao.getAttribute('data-area');
+      if (area === areaAtual() && rotaAtual().area === area) return;
+      estado.config.plataforma = area;
+      d.salvar(estado);
+      var destino = '#' + AREAS[area].abas[0];
+      if (window.location.hash === destino) aoMudarRota();
+      else window.location.hash = destino;
+    });
+
+    document.querySelector('.marca a').addEventListener('click', function (e) {
+      e.preventDefault();
+      window.location.hash = '#' + AREAS[areaAtual()].abas[0];
     });
 
     document.getElementById('abrir-config').addEventListener('click', function () {
@@ -137,7 +172,7 @@
     if (carregado.erro) u.avisar(carregado.erro, 'erro');
   }
 
-  CA.app = { ctx: ctx, ROTAS: ROTAS };
+  CA.app = { ctx: ctx, ROTAS: ROTAS, AREAS: AREAS, areaAtual: function () { return areaAtual(); } };
 
   // Scripts com defer rodam antes do DOMContentLoaded: esperar garante que todas as telas já foram registradas.
   if (document.readyState === 'complete') iniciar();

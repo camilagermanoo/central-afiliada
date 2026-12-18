@@ -88,6 +88,7 @@
       status: status,
       etapas: etapas,
       postadoEm: dataOu(p.postadoEm, null),
+      marcadoEm: dataOu(p.marcadoEm, null), // dia em que tocou Postei ou Descartar na tela Hoje (para desfazer)
       observacoes: texto(p.observacoes)
     };
   }

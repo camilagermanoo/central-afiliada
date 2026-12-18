@@ -308,7 +308,7 @@ input[type="checkbox"]::after {
   transform: rotate(-45deg) translate(1px, -1px) scale(0);
   transition: transform .15s;
 }
-input[type="checkbox"]:checked { background: var(--laranja); border-color: var(--laranja); }
+input[type="checkbox"]:checked { background: var(--cor, var(--laranja)); border-color: var(--cor, var(--laranja)); }
 input[type="checkbox"]:checked::after { transform: rotate(-45deg) translate(1px, -1px) scale(1); }
 
 /* ---------- Comandas ---------- */
@@ -864,3 +864,115 @@ details.mini > :not(summary) { margin-top: 6px; }
 .link-url a { color: var(--texto-suave); }
 .previa-item input { margin-bottom: 4px; }
 .link-info .btn-pequeno { padding: 0 12px; }
+
+/* =========================================================================
+   Visual novo (dez/2026): fundo branco e uma cor por área.
+   TikTok Shop = preto com rosa · Shopee = laranja. body[data-area] é definido em app.js.
+   ========================================================================= */
+body {
+  --fundo: #fff; --superficie: #fff; --superficie-2: #fafafa;
+  --texto: #141414; --texto-suave: #6b6b6b;
+  --borda: #ececec; --borda-campo: #d9d9d9; --linha: #f1f1f1;
+  --neutro: #f3f3f3; --neutro-hover: #e9e9e9;
+  --cabecalho-fundo: rgba(255, 255, 255, .94);
+  --sombra: none; --foco: var(--texto);
+  --cor: #141414; --cor-hover: #333; --cor-texto: #fff;
+  --tinta: #ffe1ec; --tinta-texto: #a3164f;
+  --primario: var(--cor); --primario-hover: var(--cor-hover); --primario-texto: var(--cor-texto);
+  --acento-texto: var(--tinta-texto);
+  --salvia: var(--tinta); --salvia-claro: var(--neutro); --salvia-texto: var(--tinta-texto);
+  --amarelo-claro: var(--neutro); --amarelo-texto: var(--texto);
+}
+body[data-area="shopee"] { --cor: #ee4d2d; --cor-hover: #d73f21; --cor-texto: #fff; --tinta: #ffe6df; --tinta-texto: #a8300f; }
+
+@media (prefers-color-scheme: dark) {
+  body {
+    --fundo: #0f0f10; --superficie: #18181a; --superficie-2: #1d1d20;
+    --texto: #f2f2f2; --texto-suave: #a1a1a6;
+    --borda: #2a2a2e; --borda-campo: #3a3a3f; --linha: #232326;
+    --neutro: #232326; --neutro-hover: #2c2c30;
+    --cabecalho-fundo: rgba(15, 15, 16, .92);
+    --cor: #f2f2f2; --cor-hover: #d9d9d9; --cor-texto: #141414;
+    --tinta: #3a1626; --tinta-texto: #ff8fb6;
+  }
+  body[data-area="shopee"] { --cor: #ff5a36; --cor-hover: #ff7352; --cor-texto: #1a0600; --tinta: #3a1a12; --tinta-texto: #ff9d80; }
+}
+
+/* Cabeçalho */
+.cabecalho { border-bottom: 1px solid var(--borda); }
+.marca a::before {
+  border-radius: 8px;
+  background:
+    linear-gradient(var(--cor-texto), var(--cor-texto)) center / 12px 3px no-repeat,
+    linear-gradient(var(--cor-texto), var(--cor-texto)) center / 3px 12px no-repeat,
+    var(--cor);
+}
+.btn-icone { background: var(--neutro); color: var(--texto); }
+.btn-icone:hover { background: var(--neutro-hover); }
+
+.area-troca {
+  max-width: var(--largura-max); margin: 0 auto; padding: 2px var(--gutter) 8px;
+  display: flex; gap: 4px;
+}
+.area-troca button {
+  flex: 1 1 0; min-height: 44px; border: 0; border-radius: var(--pilula); cursor: pointer;
+  background: var(--neutro); color: var(--texto-suave); font: 700 1rem var(--fonte);
+}
+.area-troca button:hover { color: var(--texto); }
+.area-troca button[aria-pressed="true"] { background: var(--cor); color: var(--cor-texto); }
+@media (min-width: 720px) { .area-troca { max-width: var(--largura-max); } .area-troca button { flex: 0 1 200px; } }
+
+.abas { padding-bottom: 10px; justify-content: flex-start; }
+.abas a { flex: 0 1 auto; padding: 0 16px; }
+.abas a:hover { background: var(--neutro); }
+.abas a[aria-current="page"] { background: var(--tinta); color: var(--tinta-texto); }
+
+/* Botões e campos */
+.btn { border-color: var(--borda-campo); }
+.btn:hover { background: var(--neutro); border-color: var(--borda-campo); }
+.btn-primario, .btn-primario:hover { border-color: transparent; }
+.btn-primario:hover { background: var(--primario-hover); }
+.btn-escuro { background: var(--cor); color: var(--cor-texto); }
+.btn-escuro:hover { background: var(--cor-hover); }
+.busca-grande input:not([type="checkbox"]) { border: 1.5px solid var(--cor); }
+.busca-grande input:not([type="checkbox"]):focus-visible { outline: 3px solid var(--tinta); outline-offset: 0; box-shadow: none; }
+
+/* Títulos */
+.titulo-tela h2 { font-size: clamp(1.625rem, 5vw, 2rem); }
+.titulo-tela .subtitulo { width: 100%; }
+
+/* Tela Hoje (TikTok Shop) */
+.produtos-lista, .marcados { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+@media (min-width: 760px) { .produtos-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.produto-cartao { background: var(--superficie); border: 1px solid var(--borda); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; }
+.produto-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.produto-nome { margin: 0; font-weight: 700; font-size: 1.0625rem; line-height: 1.3; }
+.produto-nome a { color: var(--texto); text-decoration: none; }
+.produto-nome a:hover { text-decoration: underline; }
+.nota { flex: none; background: var(--tinta); color: var(--tinta-texto); font-weight: 800; font-size: .875rem; border-radius: 8px; padding: 2px 8px; }
+.produto-info { margin: 0; color: var(--texto-suave); font-size: .9375rem; }
+.produto-cartao .acoes-linha { margin-top: 6px; }
+
+.secao { border-top: 1px solid var(--borda); padding-top: 18px; }
+.secao-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.secao-topo h3 { font-size: 1.125rem; }
+.horario { background: var(--superficie); border-color: var(--borda); }
+.horario.proximo { background: var(--cor); color: var(--cor-texto); border-color: transparent; }
+.horario.passou { opacity: .5; }
+
+.dobra-simples > summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.dobra-simples[open] > summary { margin-bottom: 8px; }
+.marcados li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+
+.vazio { background: var(--superficie-2); border: 1px dashed var(--borda-campo); border-radius: 16px; }
+
+/* Links e Postados */
+.link-cartao { border-radius: 16px; }
+.link-numero { background: var(--tinta); color: var(--tinta-texto); }
+.chamada-muse {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  background: var(--tinta); border-radius: 16px; padding: 16px;
+}
+.chamada-muse p { margin: 0; }
+.chamada-muse .suave { color: var(--tinta-texto); }
+.chamada-muse .forte { color: var(--tinta-texto); font-size: 1.0625rem; }

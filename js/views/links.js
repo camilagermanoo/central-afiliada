@@ -1,5 +1,5 @@
-/* Tela Links: achar o link de um produto pelo nome ou número e copiar para quem pediu.
-   Também recebe a mensagem do Muse colada inteira e salva os produtos de uma vez. */
+/* Telas Links (área Shopee) e Postados (área TikTok Shop): achar o link de um produto pelo nome ou número
+   e copiar para quem pediu. Links também recebe a mensagem do Muse colada inteira e salva os produtos de uma vez. */
 (function (CA) {
   'use strict';
   var u = CA.util;
@@ -7,9 +7,30 @@
   var c = CA.calculos;
 
   // Estado da tela (não vai para o localStorage).
-  var tela = { busca: '', texto: '', nomes: {} };
+  var tela = { busca: { links: '', postados: '' }, texto: '', nomes: {} };
 
-  var RESPOSTA_PADRAO = 'Oi! Aqui está o link do {nome}: {link}';
+  // A mesma tela serve às duas áreas: Links (Shopee, com o Colar do Muse) e Postados (TikTok Shop).
+  var MODOS = {
+    links: {
+      titulo: 'Links',
+      subtitulo: 'Ache o produto e copie o link para quem pediu',
+      muse: true,
+      daLista: function (p) { return p.plataforma === 'shopee' && p.status !== 'descartado'; },
+      quando: function (p) { return 'Salvo em ' + u.dataBR(p.dataPesquisa).slice(0, 5); },
+      vazio: '<p class="forte">Nenhum link salvo ainda.</p><p>Toque em <strong>Colar do Muse</strong> e cole a mensagem do carrossel.</p>'
+    },
+    postados: {
+      titulo: 'Postados',
+      subtitulo: 'Busque o que você já postou e copie o link',
+      muse: false,
+      daLista: function (p) { return p.plataforma === 'tiktok' && p.status === 'postado'; },
+      quando: function (p) { return p.postadoEm ? 'Postado em ' + u.dataBR(p.postadoEm).slice(0, 5) : 'Postado'; },
+      vazio: '<p class="forte">Nada postado ainda.</p><p>Quando você toca em <strong>Postei</strong> na tela Hoje, o produto vem para cá.</p>'
+    }
+  };
+
+  var MAX_RESULTADOS = 20;
+  var RESPOSTA_PADRAO ='Oi! Aqui está o link do {nome}: {link}';
 
   /* ---------- Busca ---------- */
 
@@ -113,13 +134,13 @@
 
   /* ---------- HTML ---------- */
 
-  function htmlCartao(estado, p) {
+  function htmlCartao(modo, p) {
     return '<li class="link-cartao">' +
       '<span class="link-numero" aria-label="Número ' + u.escapeHtml(p.numero) + '">' + u.escapeHtml(p.numero) + '</span>' +
       '<div class="link-info">' +
         '<p class="link-nome">' + u.escapeHtml(p.nome) + '</p>' +
-        '<p class="link-detalhes">' + u.etiquetaPlataforma(p.plataforma) +
-          (p.link ? ' <span class="link-url">' + u.linkHtml(p.link, p.link.replace(/^https?:\/\//, '')) + '</span>' : ' <span class="suave">sem link</span>') +
+        '<p class="link-detalhes">' + u.escapeHtml(modo.quando(p)) +
+          (p.link ? ' · <span class="link-url">' + u.linkHtml(p.link, 'abrir') + '</span>' : ' · <span class="suave">sem link</span>') +
         '</p>' +
         (p.link ? '<div class="acoes-linha">' +
           '<button type="button" class="btn btn-primario btn-pequeno" data-acao="copiar-link" data-id="' + u.escapeHtml(p.id) + '">Copiar link</button>' +
@@ -128,32 +149,43 @@
       '</div></li>';
   }
 
-  function htmlLista(estado) {
-    var todos = c.produtosDaPlataforma(estado).filter(function (p) { return p.status !== 'descartado'; });
-    var achados = filtrar(todos, tela.busca).slice().sort(function (a, b) { return b.numero - a.numero; });
-    if (!todos.length) {
-      return '<div class="vazio"><p>Nenhum link salvo ainda.</p><p>Toque em <strong>Colar do Muse</strong> e cole a mensagem com os produtos.</p></div>';
+  function htmlLista(estado, id) {
+    var modo = MODOS[id];
+    var busca = tela.busca[id];
+    var todos = estado.produtos.filter(modo.daLista);
+    var achados = filtrar(todos, busca).slice().sort(function (a, b) { return b.numero - a.numero; });
+    if (!todos.length) return '<div class="vazio">' + modo.vazio + '</div>';
+    // Sem busca, a lista fica escondida: são muitos produtos e a tela ficaria poluída.
+    if (!busca.trim()) {
+      return '<p class="legenda" role="status">' + u.plural(todos.length, 'produto salvo', 'produtos salvos') +
+        '. Digite o nome ou o número para ver o link.</p>';
     }
     if (!achados.length) {
-      return '<div class="vazio"><p>Nada encontrado para “' + u.escapeHtml(tela.busca) + '”.</p></div>';
+      return '<div class="vazio"><p>Nada encontrado para “' + u.escapeHtml(busca) + '”.</p></div>';
     }
-    return '<p class="legenda" role="status">' + (tela.busca.trim()
-      ? u.plural(achados.length, 'produto encontrado', 'produtos encontrados')
-      : u.plural(todos.length, 'link salvo', 'links salvos') + ', o mais novo primeiro') + '</p>' +
-      '<ul class="links-lista">' + achados.map(function (p) { return htmlCartao(estado, p); }).join('') + '</ul>';
+    var mostrados = achados.slice(0, MAX_RESULTADOS);
+    return '<p class="legenda" role="status">' + u.plural(achados.length, 'produto encontrado', 'produtos encontrados') +
+      (achados.length > MAX_RESULTADOS ? '. Mostrando os ' + MAX_RESULTADOS + ' mais novos: digite mais palavras para achar o certo.' : '') + '</p>' +
+      '<ul class="links-lista">' + mostrados.map(function (p) { return htmlCartao(modo, p); }).join('') + '</ul>';
   }
 
-  function render(el, ctx) {
+  function render(el, ctx, id) {
     var estado = ctx.estado();
+    var modo = MODOS[id];
     el.innerHTML =
-      '<div class="titulo-tela"><h2 id="titulo-tela">Links</h2>' +
-        '<span class="subtitulo">Ache o produto e copie o link para quem pediu</span>' +
-        '<div class="acoes-linha"><button type="button" class="btn btn-primario" data-acao="colar-muse">Colar do Muse</button></div></div>' +
-      '<label class="campo busca-grande"><span>Buscar pelo nome ou número</span>' +
-        '<input type="search" id="busca-links" data-foco="busca-links" value="' + u.escapeHtml(tela.busca) + '" ' +
-        'placeholder="Ex.: garrafa térmica ou 42" autocomplete="off" enterkeyhint="search"></label>' +
-      '<div id="area-links">' + htmlLista(estado) + '</div>' +
-      '<details class="bloco dobra"><summary>Texto da resposta</summary><div class="bloco-corpo">' +
+      '<div class="titulo-tela"><h2 id="titulo-tela">' + modo.titulo + '</h2>' +
+        '<span class="subtitulo">' + modo.subtitulo + '</span></div>' +
+      '<label class="campo busca-grande"><span class="sr">Buscar pelo nome ou número</span>' +
+        '<input type="search" id="busca-links" data-foco="busca-' + id + '" value="' + u.escapeHtml(tela.busca[id]) + '" ' +
+        'placeholder="Buscar pelo nome ou número" aria-label="Buscar pelo nome ou número" autocomplete="off" enterkeyhint="search"></label>' +
+      '<div id="area-links">' + htmlLista(estado, id) + '</div>' +
+      (modo.muse
+        ? '<div class="chamada-muse"><div><p class="forte">Chegou carrossel novo do Muse?</p>' +
+            '<p class="suave">Cole a mensagem e os links ficam salvos.</p></div>' +
+            '<button type="button" class="btn btn-primario" data-acao="colar-muse">Colar do Muse</button></div>'
+        : '') +
+      '<p class="legenda"><a href="#produtos">Ver todos os produtos e editar</a></p>' +
+      '<details class="dobra-simples"><summary>Texto da resposta</summary><div>' +
         '<form class="formulario" id="form-resposta">' +
           '<label class="campo"><span>Mensagem copiada no botão “Copiar resposta” <span class="dica">use {nome}, {link} e {numero}</span></span>' +
           '<textarea name="resposta" id="campo-resposta" rows="3">' + u.escapeHtml(estado.config.resposta || RESPOSTA_PADRAO) + '</textarea></label>' +
@@ -163,8 +195,8 @@
 
     var busca = el.querySelector('#busca-links');
     busca.addEventListener('input', function () {
-      tela.busca = busca.value;
-      el.querySelector('#area-links').innerHTML = htmlLista(estado);
+      tela.busca[id] = busca.value;
+      el.querySelector('#area-links').innerHTML = htmlLista(estado, id);
     });
 
     el.querySelector('#form-resposta').addEventListener('submit', function (e) {
@@ -292,7 +324,7 @@
       });
       tela.texto = '';
       tela.nomes = {};
-      tela.busca = '';
+      tela.busca.links = '';
       dlg.close();
       ctx.salvar();
       u.avisar(u.plural(novos.length, 'produto salvo', 'produtos salvos') + '.');
@@ -309,5 +341,6 @@
   }
 
   CA.views = CA.views || {};
-  CA.views.links = { render: render, lerMensagem: lerMensagem };
+  CA.views.links = { render: function (el, ctx) { render(el, ctx, 'links'); }, lerMensagem: lerMensagem };
+  CA.views.postados = { render: function (el, ctx) { render(el, ctx, 'postados'); } };
 })(window.CA = window.CA || {});
