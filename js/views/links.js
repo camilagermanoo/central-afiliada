@@ -15,14 +15,16 @@
       titulo: 'Links',
       subtitulo: 'Ache o produto e copie o link para quem pediu',
       muse: true,
+      copiar: true,
       daLista: function (p) { return p.plataforma === 'shopee' && p.status !== 'descartado'; },
       quando: function (p) { return 'Salvo em ' + u.dataBR(p.dataPesquisa).slice(0, 5); },
       vazio: '<p class="forte">Nenhum link salvo ainda.</p><p>Toque em <strong>Colar do Muse</strong> e cole a mensagem do carrossel.</p>'
     },
     postados: {
       titulo: 'Postados',
-      subtitulo: 'Busque o que você já postou e copie o link',
+      subtitulo: 'Busque o que você já postou',
       muse: false,
+      copiar: false, // no TikTok Shop a compra é pelo carrinho do vídeo: não precisa mandar link
       daLista: function (p) { return p.plataforma === 'tiktok' && p.status === 'postado'; },
       quando: function (p) { return p.postadoEm ? 'Postado em ' + u.dataBR(p.postadoEm).slice(0, 5) : 'Postado'; },
       vazio: '<p class="forte">Nada postado ainda.</p><p>Quando você toca em <strong>Postei</strong> na tela Hoje, o produto vem para cá.</p>'
@@ -142,7 +144,7 @@
         '<p class="link-detalhes">' + u.escapeHtml(modo.quando(p)) +
           (p.link ? ' · <span class="link-url">' + u.linkHtml(p.link, 'abrir') + '</span>' : ' · <span class="suave">sem link</span>') +
         '</p>' +
-        (p.link ? '<div class="acoes-linha">' +
+        (p.link && modo.copiar ? '<div class="acoes-linha">' +
           '<button type="button" class="btn btn-primario btn-pequeno" data-acao="copiar-link" data-id="' + u.escapeHtml(p.id) + '">Copiar link</button>' +
           '<button type="button" class="btn btn-pequeno" data-acao="copiar-resposta" data-id="' + u.escapeHtml(p.id) + '">Copiar resposta</button>' +
         '</div>' : '') +
@@ -185,13 +187,13 @@
             '<button type="button" class="btn btn-primario" data-acao="colar-muse">Colar do Muse</button></div>'
         : '') +
       '<p class="legenda"><a href="#produtos">Ver todos os produtos e editar</a></p>' +
-      '<details class="dobra-simples"><summary>Texto da resposta</summary><div>' +
+      (modo.copiar ? '<details class="dobra-simples"><summary>Texto da resposta</summary><div>' +
         '<form class="formulario" id="form-resposta">' +
           '<label class="campo"><span>Mensagem copiada no botão “Copiar resposta” <span class="dica">use {nome}, {link} e {numero}</span></span>' +
           '<textarea name="resposta" id="campo-resposta" rows="3">' + u.escapeHtml(estado.config.resposta || RESPOSTA_PADRAO) + '</textarea></label>' +
           '<div class="acoes-linha"><button type="submit" class="btn btn-escuro">Salvar texto</button>' +
           '<button type="button" class="btn-link" data-acao="resposta-padrao">Voltar ao texto padrão</button></div>' +
-        '</form></div></details>';
+        '</form></div></details>' : '');
 
     var busca = el.querySelector('#busca-links');
     busca.addEventListener('input', function () {
@@ -199,7 +201,8 @@
       el.querySelector('#area-links').innerHTML = htmlLista(estado, id);
     });
 
-    el.querySelector('#form-resposta').addEventListener('submit', function (e) {
+    var formResposta = el.querySelector('#form-resposta');
+    if (formResposta) formResposta.addEventListener('submit', function (e) {
       e.preventDefault();
       estado.config.resposta = e.target.resposta.value.trim() || RESPOSTA_PADRAO;
       ctx.salvar();

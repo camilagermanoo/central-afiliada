@@ -34,11 +34,11 @@ O site tem duas áreas, escolhidas nos botões **TikTok Shop** e **Shopee** do c
 
 Em **Marcados hoje** dá para desfazer os toques do dia. Se a pesquisa não rodou, **Gerar produtos à mão** abre o pedido para colar no Claude. No fim da tela fica a grade de **Horários de hoje**, com o próximo horário em destaque e os fortes (★) para vídeos de conversão e desejo.
 
-**Postados** guarda o que já foi postado. A lista fica escondida até você digitar: busque pelo nome (sem precisar de acento) ou pelo número (`12` ou `#12`). Aparecem até 20 resultados, os mais novos primeiro, com **Copiar link** e **Copiar resposta**.
+**Postados** guarda o que já foi postado. A lista fica escondida até você digitar: busque pelo nome (sem precisar de acento) ou pelo número (`12` ou `#12`). Aparecem até 20 resultados, os mais novos primeiro. Não tem botão de copiar link: no TikTok Shop a compra é pelo carrinho do vídeo.
 
 ### Área Shopee
 
-**Links** funciona igual a Postados, para os produtos da Shopee, e tem o **Colar do Muse**: cole a mensagem inteira do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados.
+**Links** tem a mesma busca, para os produtos da Shopee, com **Copiar link** e **Copiar resposta**, e o **Colar do Muse**: cole a mensagem inteira do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados.
 
 O texto do **Copiar resposta** pode ser mudado em **Texto da resposta** (use `{nome}`, `{link}` e `{numero}`). Cada produto ganha um número que só cresce (o do “comenta 12”).
 
