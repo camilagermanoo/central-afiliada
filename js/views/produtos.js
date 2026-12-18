@@ -399,6 +399,7 @@
       if (editando) {
         var i = estado.produtos.findIndex(function (p) { return p.id === editando; });
         lido.dados.id = editando;
+        lido.dados.numero = estado.produtos[i].numero; // o número do post não muda ao editar
         produto = d.normalizarProduto(lido.dados);
         estado.produtos[i] = produto;
       } else {

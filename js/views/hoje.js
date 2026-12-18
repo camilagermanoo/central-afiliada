@@ -165,7 +165,7 @@
     var produtos = c.produtosDaPlataforma(estado);
     var dataExtensa = new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
 
-    var deHoje = produtos.filter(function (p) { return p.dataPesquisa === dia; });
+    var deHoje = produtos.filter(function (p) { return p.dataPesquisa === dia && p.status !== 'carrossel'; });
     var emProducao = produtos.filter(function (p) { return p.status === 'producao'; });
     var produzindo = emProducao.filter(function (p) { return !prontoParaPostar(p); });
     var prontos = emProducao.filter(prontoParaPostar);

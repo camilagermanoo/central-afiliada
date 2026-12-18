@@ -24,7 +24,13 @@ Os prints usam dados de exemplo.
 
 ## Como usar no dia a dia
 
-O site tem 3 abas (**Hoje · Produtos · Resultados**) e o **?** para o Manual. A plataforma escolhida no cabeçalho (Todas, Shopee ou TikTok Shop) filtra tudo e fica salva.
+**Links** é a tela de abertura: serve para achar o link de um produto quando alguém pede.
+- Busque pelo nome (sem precisar de acento) ou pelo número do post (`12` ou `#12`).
+- **Copiar link** copia só o link. **Copiar resposta** copia uma mensagem pronta, que pode ser mudada em **Texto da resposta** (use `{nome}`, `{link}` e `{numero}`).
+- **Colar do Muse:** cole a mensagem inteira com os produtos do carrossel. Cada link vira um produto, com o nome tirado da mesma linha ou do texto logo acima. Dá para corrigir os nomes antes de salvar, e links que já estão salvos são ignorados. Esses produtos entram com o status **Carrossel (Muse)** e não aparecem na fila de produção.
+- Cada produto ganha um número que só cresce (o do “comenta 12”). Produtos antigos recebem número na ordem em que foram cadastrados.
+
+Além dela, o site tem as abas **Hoje · Produtos · Resultados** e o **?** para o Manual. A plataforma escolhida no cabeçalho (Todas, Shopee ou TikTok Shop) filtra tudo e fica salva.
 
 **Hoje** é um roteiro em 4 passos. O passo atual fica em destaque, e os concluídos se recolhem.
 
@@ -121,6 +127,7 @@ js/util.js              formatação (R$, datas pt-BR), escape de HTML, ids, di�
 js/dados.js             localStorage, versão, migração, exportar/importar
 js/calculos.js          fórmulas de comissão, meta e totais
 js/horarios.js         grade de horários de postagem da semana
+js/views/links.js        Links: busca, copiar link e Colar do Muse
 js/views/hoje.js
 js/views/produtos.js
 js/views/resultados.js
@@ -128,7 +135,7 @@ js/views/pesquisas.js   documentos da Pesquisa Diária (dentro de Produtos)
 js/views/manual.js
 js/views/configuracoes.js
 js/views/gerador.js     pedido da Pesquisa Diária e importação dos produtos do dia
-js/app.js               inicialização e rotas (#hoje, #produtos, #resultados, #manual)
+js/app.js               inicialização e rotas (#links, #hoje, #produtos, #resultados, #manual)
 ```
 
 Os scripts são clássicos (carregados em ordem com `defer`), e não módulos ES. Assim o site funciona tanto abrindo o arquivo direto do disco quanto no GitHub Pages.

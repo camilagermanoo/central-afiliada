@@ -1,10 +1,11 @@
-/* Inicialização, rotas por hash (#hoje, #produtos, #resultados, #pesquisas, #manual) e seletor de plataforma. */
+/* Inicialização, rotas por hash (#links, #hoje, #produtos, #resultados, #pesquisas, #manual) e seletor de plataforma. */
 (function (CA) {
   'use strict';
   var u = CA.util;
   var d = CA.dados;
 
   var ROTAS = [
+    { id: 'links', titulo: 'Links' },
     { id: 'hoje', titulo: 'Hoje' },
     { id: 'produtos', titulo: 'Produtos' },
     { id: 'resultados', titulo: 'Resultados' },
@@ -21,6 +22,7 @@
     estado: function () { return estado; },
     /** Grava o estado atual e redesenha a tela. */
     salvar: function () {
+      d.numerar(estado.produtos);
       if (!d.salvar(estado)) {
         u.avisar('Não foi possível salvar no navegador. Exporte um backup para não perder dados.', 'erro');
       }
@@ -91,7 +93,7 @@
     var antigo = REDIRECIONAR[window.location.hash.replace(/^#/, '')];
     if (antigo) history.replaceState(null, '', '#' + antigo);
     if (ROTAS.every(function (r) { return '#' + r.id !== window.location.hash; })) {
-      history.replaceState(null, '', '#hoje');
+      history.replaceState(null, '', '#links');
     }
 
     seletor.addEventListener('change', function () {

@@ -7,7 +7,7 @@
   var VERSAO = 1;
 
   var PLATAFORMAS = { shopee: 'Shopee', tiktok: 'TikTok Shop' };
-  var STATUS = { pesquisado: 'Pesquisado', producao: 'Em produção', postado: 'Postado', descartado: 'Descartado' };
+  var STATUS = { pesquisado: 'Pesquisado', producao: 'Em produção', postado: 'Postado', carrossel: 'Carrossel (Muse)', descartado: 'Descartado' };
   var CLASSIFICACOES = ['tendência confirmada', 'popular consolidado', 'emergente', 'pouco explorada'];
   var ETAPAS = [
     { id: 'foto', rotulo: 'Foto de referência salva' },
@@ -45,6 +45,28 @@
   function dataOu(v, padrao) { return u.isoValida(v) ? v : padrao; }
   function plataformaValida(v) { return Object.prototype.hasOwnProperty.call(PLATAFORMAS, v); }
 
+  function numeroDoProduto(v) {
+    var n = numeroOuNull(v);
+    return n !== null && n >= 1 ? Math.round(n) : null;
+  }
+
+  /** Dá um número (o do "comenta 12") a cada produto que ainda não tem, na ordem em que estão na lista.
+      Se dois produtos tiverem o mesmo número, o primeiro fica com ele e o outro ganha um novo. */
+  function numerar(produtos) {
+    var usados = {};
+    var maior = 0;
+    produtos.forEach(function (p) {
+      if (p.numero && !usados[p.numero]) { usados[p.numero] = true; maior = Math.max(maior, p.numero); }
+      else p.numero = null;
+    });
+    produtos.forEach(function (p) { if (!p.numero) { maior += 1; p.numero = maior; } });
+    return produtos;
+  }
+
+  function proximoNumero(produtos) {
+    return produtos.reduce(function (m, p) { return Math.max(m, p.numero || 0); }, 0) + 1;
+  }
+
   function normalizarProduto(p) {
     p = p || {};
     var etapas = {};
@@ -54,6 +76,7 @@
     var nota = numeroOuZero(p.nota);
     return {
       id: texto(p.id) || u.gerarId(),
+      numero: numeroDoProduto(p.numero),
       nome: texto(p.nome),
       plataforma: plataformaValida(p.plataforma) ? p.plataforma : 'shopee',
       link: texto(p.link),
@@ -117,9 +140,10 @@
       config: {
         metaMensal: meta !== null && meta > 0 ? meta : padrao.config.metaMensal,
         comissaoPadrao: pct !== null && pct >= 0 ? pct : padrao.config.comissaoPadrao,
-        plataforma: cfg.plataforma === 'todas' || plataformaValida(cfg.plataforma) ? cfg.plataforma : 'todas'
+        plataforma: cfg.plataforma === 'todas' || plataformaValida(cfg.plataforma) ? cfg.plataforma : 'todas',
+        resposta: texto(cfg.resposta).slice(0, 1000) // texto do botão "Copiar resposta" na tela Links (vazio = padrão)
       },
-      produtos: lista(obj.produtos).map(normalizarProduto).filter(function (p) { return p.nome; }),
+      produtos: numerar(lista(obj.produtos).map(normalizarProduto).filter(function (p) { return p.nome; })),
       resultados: lista(obj.resultados).map(normalizarResultado),
       rotina: normalizarRotina(obj.rotina),
       pesquisas: lista(obj.pesquisas).map(normalizarPesquisa)
@@ -234,6 +258,8 @@
     ETAPAS: ETAPAS,
     estadoPadrao: estadoPadrao,
     normalizarProduto: normalizarProduto,
+    numerar: numerar,
+    proximoNumero: proximoNumero,
     normalizarResultado: normalizarResultado,
     normalizarPesquisa: normalizarPesquisa,
     plataformaValida: plataformaValida,
