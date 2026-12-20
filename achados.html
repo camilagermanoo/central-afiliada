@@ -190,6 +190,8 @@
     fetch('dados/achados.json', { cache: 'no-cache' })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (d) {
+        // Só vão para a página os produtos com link de afiliada (os outros ainda não dão comissão).
+        d.categorias.forEach(function (c) { c.produtos = c.produtos.filter(function (p) { return p.afiliado; }); });
         dados = d;
         desenharCategorias();
         if (d.atualizado) {
