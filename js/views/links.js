@@ -32,7 +32,7 @@
   };
 
   var MAX_RESULTADOS = 20;
-  var RESPOSTA_PADRAO ='Oi! Aqui está o link do {nome}: {link}';
+  var RESPOSTA_PADRAO = 'Oi! 💛 Aqui está o link do {nome}: {link}\nOs preços da Shopee mudam rápido, então vale garantir logo! Qualquer dúvida, me chama 😉';
 
   /* ---------- Busca ---------- */
 
