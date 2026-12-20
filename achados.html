@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Achadinhos da Shopee</title>
+  <meta name="description" content="Achadinhos da Shopee separados por categoria: cozinha, mesa posta, quarto, decoração e mais.">
+  <meta name="theme-color" content="#f6efe6">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+  <style>
+    :root {
+      --fundo: #f6efe6;
+      --cartao: #fffaf4;
+      --texto: #3b2a20;
+      --suave: #7a6556;
+      --linha: #eadfd2;
+      --marrom: #6b4a36;
+      --marrom-escuro: #4a3226;
+      --destaque: #ee4d2d;
+      --raio: 18px;
+      --fonte: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --fundo: #1c1613; --cartao: #261e19; --texto: #f3e9df; --suave: #b9a796;
+        --linha: #3a2e26; --marrom: #c99a7a; --marrom-escuro: #e2b896; --destaque: #ff6a4a;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--fundo); color: var(--texto); font: 16px/1.45 var(--fonte);
+      min-height: 100vh; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    }
+    .pagina { max-width: 560px; margin: 0 auto; padding: 28px 18px 40px; }
+    header { text-align: center; margin-bottom: 22px; }
+    .selo { font-size: 44px; line-height: 1; }
+    h1 { font-size: 1.6rem; margin: 10px 0 4px; letter-spacing: -.01em; }
+    .sub { margin: 0; color: var(--suave); }
+
+    .busca { display: block; position: relative; margin: 0 0 8px; }
+    .busca input {
+      width: 100%; min-height: 52px; padding: 0 16px 0 46px; font: inherit; font-size: 1rem; color: var(--texto);
+      background: var(--cartao); border: 1.5px solid var(--linha); border-radius: 999px; outline: none;
+    }
+    .busca input:focus-visible { border-color: var(--marrom); box-shadow: 0 0 0 3px color-mix(in srgb, var(--marrom) 25%, transparent); }
+    .busca::before { content: "🔎"; position: absolute; left: 17px; top: 50%; transform: translateY(-50%); font-size: 18px; }
+    .dica-busca { margin: 0 0 18px; text-align: center; color: var(--suave); font-size: .875rem; }
+
+    .categorias { display: grid; gap: 12px; }
+    .categoria { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+    .categoria > button {
+      all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 16px 18px; cursor: pointer; font-weight: 700; font-size: 1.0625rem; min-height: 60px;
+    }
+    .categoria > button:focus-visible { outline: 3px solid var(--marrom); outline-offset: -3px; border-radius: var(--raio); }
+    .categoria .emoji { font-size: 24px; }
+    .categoria .nome { flex: 1; }
+    .categoria .qtd { color: var(--suave); font-weight: 500; font-size: .875rem; }
+    .categoria .seta { transition: transform .2s ease; color: var(--suave); }
+    .categoria.aberta .seta { transform: rotate(180deg); }
+    .categoria .lista { display: none; border-top: 1px solid var(--linha); }
+    .categoria.aberta .lista { display: block; }
+
+    ul { list-style: none; margin: 0; padding: 0; }
+    .produto { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--linha); }
+    .produto:last-child { border-bottom: 0; }
+    .num {
+      flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+      background: var(--marrom); color: var(--cartao); font-weight: 700; font-size: .8125rem;
+    }
+    .info { flex: 1; min-width: 0; }
+    .info p { margin: 0; }
+    .p-nome { font-weight: 600; overflow-wrap: anywhere; }
+    .p-palavra { color: var(--suave); font-size: .8125rem; }
+    .comprar {
+      flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 999px;
+      background: var(--destaque); color: #fff; font-weight: 700; font-size: .875rem; text-decoration: none;
+    }
+    .comprar:focus-visible { outline: 3px solid var(--marrom-escuro); outline-offset: 2px; }
+    .resultados { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+    .resultados[hidden], .categorias[hidden] { display: none; }
+    .aviso { text-align: center; color: var(--suave); padding: 18px; margin: 0; }
+    footer { margin-top: 28px; text-align: center; color: var(--suave); font-size: .8125rem; }
+    footer p { margin: 4px 0; }
+  </style>
+</head>
+<body>
+  <main class="pagina">
+    <header>
+      <div class="selo" aria-hidden="true">🛍️</div>
+      <h1>Achadinhos da Shopee</h1>
+      <p class="sub">Toque numa categoria para ver os produtos</p>
+    </header>
+
+    <label class="busca"><span class="sr" hidden>Buscar</span>
+      <input type="search" id="busca" placeholder="Buscar produto ou palavra do post" autocomplete="off" enterkeyhint="search" aria-label="Buscar produto ou palavra do post">
+    </label>
+    <p class="dica-busca">Viu no post? Digite a palavra que pediam para comentar.</p>
+
+    <div id="resultados" class="resultados" hidden aria-live="polite"></div>
+    <div id="categorias" class="categorias"><p class="aviso">Carregando os achadinhos…</p></div>
+
+    <footer>
+      <p>Links de afiliado: posso receber uma comissão quando você compra, sem nenhum custo a mais para você.</p>
+      <p id="atualizado"></p>
+    </footer>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var dados = null;
+    var elCats = document.getElementById('categorias');
+    var elRes = document.getElementById('resultados');
+    var busca = document.getElementById('busca');
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function semAcento(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); }
+
+    function htmlProduto(p) {
+      return '<li class="produto"><span class="num" aria-label="Número ' + p.numero + '">' + p.numero + '</span>' +
+        '<div class="info"><p class="p-nome">' + esc(p.nome) + '</p>' +
+        (p.palavra ? '<p class="p-palavra">post ' + esc(p.palavra) + '</p>' : '') + '</div>' +
+        '<a class="comprar" href="' + esc(p.link) + '" target="_blank" rel="noopener sponsored">Ver na Shopee</a></li>';
+    }
+
+    function desenharCategorias() {
+      elCats.innerHTML = dados.categorias.filter(function (c) { return c.produtos.length; }).map(function (c) {
+        return '<section class="categoria" id="cat-' + esc(c.id) + '">' +
+          '<button type="button" aria-expanded="false" aria-controls="lista-' + esc(c.id) + '" data-cat="' + esc(c.id) + '">' +
+            '<span class="emoji" aria-hidden="true">' + esc(c.emoji) + '</span>' +
+            '<span class="nome">' + esc(c.nome) + '</span>' +
+            '<span class="qtd">' + c.produtos.length + '</span>' +
+            '<span class="seta" aria-hidden="true">▾</span></button>' +
+          '<ul class="lista" id="lista-' + esc(c.id) + '">' + c.produtos.map(htmlProduto).join('') + '</ul></section>';
+      }).join('');
+    }
+
+    function abrir(id, rolar) {
+      var sec = document.getElementById('cat-' + id);
+      if (!sec) return;
+      var botao = sec.querySelector('button');
+      var aberta = !sec.classList.contains('aberta');
+      sec.classList.toggle('aberta', aberta);
+      botao.setAttribute('aria-expanded', String(aberta));
+      if (aberta) {
+        history.replaceState(null, '', '#' + id);
+        if (rolar) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      } else if (location.hash === '#' + id) {
+        history.replaceState(null, '', location.pathname + location.search);
+      }
+    }
+
+    function filtrar() {
+      var t = semAcento(busca.value).trim().replace(/^#/, '');
+      if (!t) { elRes.hidden = true; elCats.hidden = false; return; }
+      var palavras = t.split(/\s+/);
+      var achados = [];
+      dados.categorias.forEach(function (c) {
+        c.produtos.forEach(function (p) {
+          if (/^\d+$/.test(t) && String(p.numero) === t) { achados.push(p); return; }
+          var alvo = semAcento(p.nome + ' ' + p.palavra + ' ' + c.nome);
+          if (palavras.every(function (w) { return alvo.indexOf(w) !== -1; })) achados.push(p);
+        });
+      });
+      elCats.hidden = true;
+      elRes.hidden = false;
+      elRes.innerHTML = achados.length
+        ? '<ul>' + achados.map(htmlProduto).join('') + '</ul>'
+        : '<p class="aviso">Nada encontrado para “' + esc(busca.value) + '”.</p>';
+    }
+
+    elCats.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-cat]');
+      if (b) abrir(b.getAttribute('data-cat'), false);
+    });
+    busca.addEventListener('input', filtrar);
+    // Link direto para uma categoria (ex.: achados.html#cozinha), também quando só o # muda.
+    window.addEventListener('hashchange', function () {
+      var id = location.hash.replace('#', '');
+      var sec = id && document.getElementById('cat-' + id);
+      if (sec && !sec.classList.contains('aberta')) abrir(id, true);
+    });
+
+    fetch('dados/achados.json', { cache: 'no-cache' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) {
+        dados = d;
+        desenharCategorias();
+        if (d.atualizado) {
+          var p = d.atualizado.split('-');
+          document.getElementById('atualizado').textContent = 'Atualizado em ' + p[2] + '/' + p[1] + '/' + p[0];
+        }
+        var alvo = location.hash.replace('#', '');
+        if (alvo) abrir(alvo, true);
+      })
+      .catch(function () {
+        elCats.innerHTML = '<p class="aviso">Não deu para carregar os achadinhos agora. Tente de novo daqui a pouco.</p>';
+      });
+  })();
+  </script>
+</body>
+</html>
